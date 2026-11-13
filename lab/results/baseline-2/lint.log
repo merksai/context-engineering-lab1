@@ -1,0 +1,152 @@
+
+> typescript-clean-architecture@1.0.0 lint
+> eslint '{src,test}/**/*.ts'
+
+
+/private/tmp/context-engineering-runs/baseline-2/src/infrastructure/adapter/persistence/typeorm/repository/user/TypeOrmUserRepositoryAdapter.ts
+  2:10  warning  'Nullable' is defined but never used  @typescript-eslint/no-unused-vars
+
+/private/tmp/context-engineering-runs/baseline-2/test/e2e/expect/ResponseExpect.ts
+  12:37  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/private/tmp/context-engineering-runs/baseline-2/test/e2e/tests/media/MediaCreate.spec.ts
+  131:16  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  135:50  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  136:16  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  141:10  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  142:10  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+/private/tmp/context-engineering-runs/baseline-2/test/e2e/tests/media/MediaEdit.spec.ts
+  157:16  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  161:50  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  162:16  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  163:16  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  163:16  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  166:10  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  167:10  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  167:10  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  167:65  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  167:65  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+/private/tmp/context-engineering-runs/baseline-2/test/e2e/tests/media/MediaGet.spec.ts
+  53:20  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  57:54  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  58:20  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  59:20  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  59:20  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  78:20  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  82:54  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  83:20  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  84:20  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  84:20  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+/private/tmp/context-engineering-runs/baseline-2/test/e2e/tests/media/MediaGetList.spec.ts
+  103:16  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  107:50  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  108:16  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  109:16  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  109:16  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+/private/tmp/context-engineering-runs/baseline-2/test/e2e/tests/media/MediaRemove.spec.ts
+  86:28  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  91:28  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  98:14  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  99:14  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+/private/tmp/context-engineering-runs/baseline-2/test/e2e/tests/post/PostCreate.spec.ts
+  156:12  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  156:71  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  160:18  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  166:18  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+/private/tmp/context-engineering-runs/baseline-2/test/e2e/tests/post/PostEdit.spec.ts
+  149:22  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  155:22  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  219:12  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  219:70  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  222:18  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  228:18  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  229:18  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  229:18  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+/private/tmp/context-engineering-runs/baseline-2/test/e2e/tests/post/PostGet.spec.ts
+   52:22  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+   58:22  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+   78:22  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+   84:22  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  105:22  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  111:22  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  132:22  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  138:22  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  159:22  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  165:22  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+/private/tmp/context-engineering-runs/baseline-2/test/e2e/tests/post/PostGetCommonList.spec.ts
+  110:18  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  116:18  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+/private/tmp/context-engineering-runs/baseline-2/test/e2e/tests/post/PostGetMineList.spec.ts
+  128:18  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  134:18  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+/private/tmp/context-engineering-runs/baseline-2/test/e2e/tests/post/PostPublish.spec.ts
+  141:18  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  144:18  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  145:18  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  147:18  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  148:18  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  148:18  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  149:18  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  149:18  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  152:10  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  152:10  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+/private/tmp/context-engineering-runs/baseline-2/test/e2e/tests/user/User.spec.ts
+  135:16  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+/private/tmp/context-engineering-runs/baseline-2/test/unit/core/common/adapter/usecase/UseCaseValidatableAdapter.spec.ts
+  41:16  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+/private/tmp/context-engineering-runs/baseline-2/test/unit/core/common/entity/Entity.spec.ts
+  73:16  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+/private/tmp/context-engineering-runs/baseline-2/test/unit/core/common/util/class-validator/ClassValidator.spec.ts
+  35:14  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  36:14  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  37:14  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+/private/tmp/context-engineering-runs/baseline-2/test/unit/core/common/value-object/ValueObject.spec.ts
+  41:16  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+/private/tmp/context-engineering-runs/baseline-2/test/unit/core/domain/media/entity/Media.spec.ts
+  137:14  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  156:14  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+/private/tmp/context-engineering-runs/baseline-2/test/unit/core/domain/post/entity/Post.spec.ts
+  117:14  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  135:14  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  136:14  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  157:14  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+/private/tmp/context-engineering-runs/baseline-2/test/unit/core/domain/post/usecase/dto/PostUseCaseDto.spec.ts
+  24:14  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  25:14  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  54:14  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  55:14  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+/private/tmp/context-engineering-runs/baseline-2/test/unit/core/domain/user/entity/User.spec.ts
+  102:14  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  122:14  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+/private/tmp/context-engineering-runs/baseline-2/test/unit/core/service/media/usecase/EditMediaService.spec.ts
+  70:69  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+/private/tmp/context-engineering-runs/baseline-2/test/unit/core/service/post/usecase/EditPostService.spec.ts
+  76:20  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  86:68  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+/private/tmp/context-engineering-runs/baseline-2/test/unit/core/service/post/usecase/PublishPostService.spec.ts
+  58:14  warning  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+✖ 95 problems (0 errors, 95 warnings)
+
