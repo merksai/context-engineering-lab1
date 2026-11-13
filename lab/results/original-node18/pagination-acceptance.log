@@ -1,0 +1,217 @@
+FAIL test/e2e/tests/post/PostMinePaginationAcceptance.spec.ts (6.001 s)
+  Post.MinePagination.Acceptance
+    ✕ defaults to page 1 and limit 20, with both statuses and only the current author nonremoved posts (280 ms)
+    ✕ uses the requested page and limit in the database query and returns an empty page past the end (117 ms)
+    ✕ filters each status before pagination, excluding other authors and removed posts before counting the page (220 ms)
+    ✕ orders by createdAt descending then id descending, including deterministic ties across pages (123 ms)
+    ✕ rejects zero, negative, fractional and invalid pages with the existing validation error envelope (121 ms)
+    ✕ rejects zero, negative, over-100, fractional and invalid limits with the existing validation error envelope (122 ms)
+    ✕ rejects invalid status values with body code 1002 (114 ms)
+    ✓ preserves author-only authorization and requires a valid access token (327 ms)
+    ✓ keeps GET /posts published-only, unpaginated, author-filtered and accessible to guests (343 ms)
+
+  ● Post.MinePagination.Acceptance › defaults to page 1 and limit 20, with both statuses and only the current author nonremoved posts
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 4
+
+    @@ -17,6 +17,10 @@
+        "6bef3d77-d8fd-42a1-a74e-335d4a63cc98",
+        "6e88cbb4-5707-4380-b7f2-5dff86dcf2e0",
+        "2cb3761b-f8fb-4131-b188-26bd4c309082",
+        "fea153f3-cabd-4632-b44a-2564e77a7232",
+        "e956e12c-89a7-4f99-a225-a96c3e64365e",
+    +   "ef89ae27-d197-425d-8ef2-5bd9abbf88f0",
+    +   "24ae9329-d34e-4e05-ae6f-cbb3e4e2c22a",
+    +   "ad9a9327-ad31-43a7-ae4f-0c7d0fd22904",
+    +   "5a2094dc-d0b5-4ea3-93b6-2904de719910",
+      ]
+
+      57 |     const response: supertest.Response = await getMine(accessToken);
+      58 |     const expected: Post[] = ownPosts.slice().reverse().slice(0, 20);
+    > 59 |     expect(successIds(response)).toEqual(expected.map(post => post.getId()));
+         |                                  ^
+      60 |     expect(new Set(response.body.data.map((post: PostUseCaseDto) => post.status)))
+      61 |       .toEqual(new Set([PostStatus.DRAFT, PostStatus.PUBLISHED]));
+      62 |     expect(successIds(await getMine(accessToken, {page: '2'})))
+
+      at Object.<anonymous> (test/e2e/tests/post/PostMinePaginationAcceptance.spec.ts:59:34)
+
+  ● Post.MinePagination.Acceptance › uses the requested page and limit in the database query and returns an empty page past the end
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      103 |       && hasSqlNumber(query.sql, query.parameters, 'OFFSET', 3)
+      104 |     );
+    > 105 |     expect(boundedPostQuery).toBe(true);
+          |                              ^
+      106 |     expect(successIds(response)).toEqual(posts.slice().reverse().slice(3, 6).map(post => post.getId()));
+      107 |     expect(successIds(await getMine(accessToken, {page: '4', limit: '3'}))).toEqual([]);
+      108 |   });
+
+      at Object.<anonymous> (test/e2e/tests/post/PostMinePaginationAcceptance.spec.ts:105:30)
+
+  ● Post.MinePagination.Acceptance › filters each status before pagination, excluding other authors and removed posts before counting the page
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  0
+    + Received  + 10
+
+      Array [
+    +   "7d82b0b5-f3f4-4142-9e1e-6227c362e979",
+    +   "c26e9a20-e1d8-4a6f-ad64-222edd246fcc",
+    +   "d3e5eca2-2d00-49f7-a194-c608f0313be3",
+    +   "e356d872-597b-42e0-a5a0-f878cd543ebe",
+    +   "e64bff44-56cc-484b-8731-05ee2d73deb6",
+        "db6d26d5-8ceb-4c82-965f-14402aca89a7",
+    +   "056d0a31-799f-4979-9c1c-0e46b3e353be",
+        "6fbcb003-2970-4506-811d-891e2f59cbc8",
+    +   "3066ce48-317a-4b4c-8933-29d997c965b1",
+    +   "ebd01eb9-7bb9-459c-aa11-80b44504f83b",
+    +   "f66277e2-53f0-4d24-979d-9f4cd8ecba86",
+    +   "2d314243-6532-498b-8484-26bf1e91280f",
+      ]
+
+      123 |       const matching: Post[] = status === PostStatus.DRAFT ? draftPosts : publishedPosts;
+      124 |       const response: supertest.Response = await getMine(accessToken, {page: '2', limit: '2', status});
+    > 125 |       expect(successIds(response)).toEqual(matching.slice().reverse().slice(2, 4).map(post => post.getId()));
+          |                                    ^
+      126 |       expect(response.body.data.every((post: PostUseCaseDto) => post.status === status)).toBe(true);
+      127 |     }
+      128 |   });
+
+      at Object.<anonymous> (test/e2e/tests/post/PostMinePaginationAcceptance.spec.ts:125:36)
+
+  ● Post.MinePagination.Acceptance › orders by createdAt descending then id descending, including deterministic ties across pages
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  0
+    + Received  + 10
+
+      Array [
+        "50a3f3be-bd5c-42f0-96a0-514bdbe1b6c0",
+    +   "55ffb2a9-341d-448b-ae3d-abc680d9552d",
+    +   "7c0efa31-b1f4-4576-a9f7-000000000002",
+        "7c0efa31-b1f4-4576-a9f7-000000000003",
+    +   "7c0efa31-b1f4-4576-a9f7-000000000001",
+    +   "50a3f3be-bd5c-42f0-96a0-514bdbe1b6c0",
+    +   "55ffb2a9-341d-448b-ae3d-abc680d9552d",
+        "7c0efa31-b1f4-4576-a9f7-000000000002",
+    +   "7c0efa31-b1f4-4576-a9f7-000000000003",
+        "7c0efa31-b1f4-4576-a9f7-000000000001",
+    +   "50a3f3be-bd5c-42f0-96a0-514bdbe1b6c0",
+        "55ffb2a9-341d-448b-ae3d-abc680d9552d",
+    +   "7c0efa31-b1f4-4576-a9f7-000000000002",
+    +   "7c0efa31-b1f4-4576-a9f7-000000000003",
+    +   "7c0efa31-b1f4-4576-a9f7-000000000001",
+      ]
+
+      141 |     const thirdPage: string[] = successIds(await getMine(accessToken, {page: '3', limit: '2'}));
+      142 |     expect([...firstPage, ...secondPage, ...thirdPage])
+    > 143 |       .toEqual([newer, high, middle, low, older].map(post => post.getId()));
+          |        ^
+      144 |     expect(successIds(await getMine(accessToken, {page: '2', limit: '2'}))).toEqual(secondPage);
+      145 |   });
+      146 |
+
+      at Object.<anonymous> (test/e2e/tests/post/PostMinePaginationAcceptance.spec.ts:143:8)
+
+  ● Post.MinePagination.Acceptance › rejects zero, negative, fractional and invalid pages with the existing validation error envelope
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Array [
+    -   1002,
+    -   1002,
+    -   1002,
+    -   1002,
+    +   200,
+    +   200,
+    +   200,
+    +   200,
+      ]
+
+      239 |       responses.push(await getMine(accessToken, {[property]: value}));
+      240 |     }
+    > 241 |     expect(responses.map(response => response.body.code)).toEqual(values.map(() => 1002));
+          |                                                           ^
+      242 |     for (const response of responses) {
+      243 |       ResponseExpect.codeAndMessage(response.body, Code.USE_CASE_PORT_VALIDATION_ERROR);
+      244 |       expect(response.body.timestamp).toEqual(expect.any(Number));
+
+      at expectInvalidQueries (test/e2e/tests/post/PostMinePaginationAcceptance.spec.ts:241:59)
+      at Object.<anonymous> (test/e2e/tests/post/PostMinePaginationAcceptance.spec.ts:149:5)
+
+  ● Post.MinePagination.Acceptance › rejects zero, negative, over-100, fractional and invalid limits with the existing validation error envelope
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 5
+
+      Array [
+    -   1002,
+    -   1002,
+    -   1002,
+    -   1002,
+    -   1002,
+    +   200,
+    +   200,
+    +   200,
+    +   200,
+    +   200,
+      ]
+
+      239 |       responses.push(await getMine(accessToken, {[property]: value}));
+      240 |     }
+    > 241 |     expect(responses.map(response => response.body.code)).toEqual(values.map(() => 1002));
+          |                                                           ^
+      242 |     for (const response of responses) {
+      243 |       ResponseExpect.codeAndMessage(response.body, Code.USE_CASE_PORT_VALIDATION_ERROR);
+      244 |       expect(response.body.timestamp).toEqual(expect.any(Number));
+
+      at expectInvalidQueries (test/e2e/tests/post/PostMinePaginationAcceptance.spec.ts:241:59)
+      at Object.<anonymous> (test/e2e/tests/post/PostMinePaginationAcceptance.spec.ts:154:5)
+
+  ● Post.MinePagination.Acceptance › rejects invalid status values with body code 1002
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Array [
+    -   1002,
+    -   1002,
+    -   1002,
+    +   200,
+    +   200,
+    +   200,
+      ]
+
+      239 |       responses.push(await getMine(accessToken, {[property]: value}));
+      240 |     }
+    > 241 |     expect(responses.map(response => response.body.code)).toEqual(values.map(() => 1002));
+          |                                                           ^
+      242 |     for (const response of responses) {
+      243 |       ResponseExpect.codeAndMessage(response.body, Code.USE_CASE_PORT_VALIDATION_ERROR);
+      244 |       expect(response.body.timestamp).toEqual(expect.any(Number));
+
+      at expectInvalidQueries (test/e2e/tests/post/PostMinePaginationAcceptance.spec.ts:241:59)
+      at Object.<anonymous> (test/e2e/tests/post/PostMinePaginationAcceptance.spec.ts:159:5)
+
+Test Suites: 1 failed, 1 total
+Tests:       7 failed, 2 passed, 9 total
+Snapshots:   0 total
+Time:        6.043 s
+Ran all test suites matching /test\/e2e\/tests\/post\/PostMinePaginationAcceptance.spec.ts/i.
