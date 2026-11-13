@@ -3,6 +3,7 @@ import { HttpUser } from '@application/api/http-rest/auth/decorator/HttpUser';
 import { HttpUserPayload } from '@application/api/http-rest/auth/type/HttpAuthTypes';
 import { HttpRestApiModelCreatePostBody } from '@application/api/http-rest/controller/documentation/post/HttpRestApiModelCreatePostBody';
 import { HttpRestApiModelEditPostBody } from '@application/api/http-rest/controller/documentation/post/HttpRestApiModelEditPostBody';
+import { HttpRestApiModelGetMinePostListQuery } from '@application/api/http-rest/controller/documentation/post/HttpRestApiModelGetMinePostListQuery';
 import { HttpRestApiModelGetPostListQuery } from '@application/api/http-rest/controller/documentation/post/HttpRestApiModelGetPostListQuery';
 import { HttpRestApiResponsePost } from '@application/api/http-rest/controller/documentation/post/HttpRestApiResponsePost';
 import { HttpRestApiResponsePostList } from '@application/api/http-rest/controller/documentation/post/HttpRestApiResponsePostList';
@@ -126,11 +127,20 @@ export class PostController {
   @HttpAuth(UserRole.AUTHOR)
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
+  @ApiQuery({name: 'page', required: false, schema: {type: 'integer', minimum: 1, default: 1}})
+  @ApiQuery({name: 'limit', required: false, schema: {type: 'integer', minimum: 1, maximum: 100, default: 20}})
+  @ApiQuery({name: 'status', enum: PostStatus, required: false})
   @ApiResponse({status: HttpStatus.OK, type: HttpRestApiResponsePostList})
-  public async getMinePostList(@HttpUser() user: HttpUserPayload): Promise<CoreApiResponse<PostUseCaseDto[]>> {
+  public async getMinePostList(
+    @HttpUser() user: HttpUserPayload,
+    @Query() query: HttpRestApiModelGetMinePostListQuery
+  ): Promise<CoreApiResponse<PostUseCaseDto[]>> {
     const adapter: GetPostListAdapter = await GetPostListAdapter.new({
       executorId: user.id,
       ownerId: user.id,
+      page: query.page ?? 1,
+      limit: query.limit ?? 20,
+      status: query.status,
     });
     const posts: PostUseCaseDto[] = await this.getPostListUseCase.execute(adapter);
     this.setFileStorageBasePath(posts);

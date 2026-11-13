@@ -48,6 +48,31 @@ describe('Post.GetCommonList', () => {
     test('When guest requests common post list, expect it returns list with only published posts', async () => {
       await expectItReturnsListWithPublishedPosts(UserRole.GUEST, testServer, userFixture, postFixture);
     });
+
+    test('When common list contains more than twenty posts, expect all published posts regardless of mine query parameters', async () => {
+      const executor: User = await userFixture.insertUser({role: UserRole.AUTHOR, email: `${v4()}@email.com`, password: v4()});
+      const {accessToken} = await AuthFixture.loginUser({id: executor.getId()});
+      const publishedPosts: Post[] = [];
+
+      for (let index: number = 0; index < 21; index++) {
+        publishedPosts.push(await postFixture.insertPost({owner: executor, status: PostStatus.PUBLISHED, withImage: false}));
+      }
+      await postFixture.insertPost({owner: executor, status: PostStatus.DRAFT, withImage: false});
+
+      for (const query of [{}, {page: 2, limit: 1, status: PostStatus.DRAFT}]) {
+        const response: supertest.Response = await supertest(testServer.serverApplication.getHttpServer())
+          .get('/posts')
+          .query(query)
+          .set('x-api-token', accessToken)
+          .expect(HttpStatus.OK);
+
+        const receivedPosts: PostUseCaseDto[] = response.body.data.filter((post: PostUseCaseDto) => post.owner.id === executor.getId());
+
+        ResponseExpect.codeAndMessage(response.body, {code: Code.SUCCESS.code, message: Code.SUCCESS.message});
+        expect(receivedPosts).toHaveLength(21);
+        expect(receivedPosts).toEqual(expect.arrayContaining(publishedPosts.map(post => buildExpectedPostDto(post, executor))));
+      }
+    });
     
     test('When access token is not passed, expect it returns "UNAUTHORIZED_ERROR" response', async () => {
       await AuthExpect.unauthorizedError({method: 'get', path: '/posts'}, testServer);

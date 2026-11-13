@@ -45,11 +45,14 @@ export class TypeOrmPostRepositoryAdapter extends BaseRepository<TypeOrmPost> im
     if (!options.includeRemoved) {
       query.andWhere(this.excludeRemovedPostClause);
     }
-    if (options.limit) {
+    if (options.limit !== undefined || options.offset !== undefined) {
+      query.orderBy(`${this.postAlias}.createdAt`, 'DESC').addOrderBy(`${this.postAlias}.id`, 'DESC');
+    }
+    if (options.limit !== undefined) {
       query.limit(options.limit);
     }
-    if (options.offset) {
-      query.limit(options.offset);
+    if (options.offset !== undefined) {
+      query.offset(options.offset);
     }
     
     const ormPosts: TypeOrmPost[] = await query.getMany();

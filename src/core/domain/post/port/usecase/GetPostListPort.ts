@@ -4,4 +4,6 @@ export interface GetPostListPort {
   executorId: string;
   ownerId?: string;
   status?: PostStatus;
+  page?: number;
+  limit?: number;
 }

@@ -1,7 +1,9 @@
 import { Code } from '@core/common/code/Code';
 import { PostStatus } from '@core/common/enums/PostEnums';
 import { UserRole } from '@core/common/enums/UserEnums';
+import { PostDITokens } from '@core/domain/post/di/PostDITokens';
 import { Post } from '@core/domain/post/entity/Post';
+import { PostRepositoryPort } from '@core/domain/post/port/persistence/PostRepositoryPort';
 import { PostUseCaseDto } from '@core/domain/post/usecase/dto/PostUseCaseDto';
 import { User } from '@core/domain/user/entity/User';
 import { HttpStatus } from '@nestjs/common';
@@ -39,6 +41,114 @@ describe('Post.GetMineList', () => {
   
     test('When author requests own post list, expect it returns all author\'s posts', async () => {
       await expectItReturnsListWithMinePosts(UserRole.AUTHOR, testServer, userFixture, postFixture);
+    });
+
+    describe('Pagination and status filters', () => {
+      let executor: User;
+      let accessToken: string;
+      let orderedPosts: Post[];
+
+      beforeAll(async () => {
+        executor = await userFixture.insertUser({role: UserRole.AUTHOR, email: `${v4()}@email.com`, password: v4()});
+        const otherUser: User = await userFixture.insertUser({role: UserRole.AUTHOR, email: `${v4()}@email.com`, password: v4()});
+        const auth: {accessToken: string} = await AuthFixture.loginUser({id: executor.getId()});
+        accessToken = auth.accessToken;
+
+        const postRepository: PostRepositoryPort = testServer.testingModule.get(PostDITokens.PostRepository);
+        const idPrefix: string = v4().slice(0, 24);
+        const posts: Post[] = [];
+
+        for (let index: number = 0; index < 25; index++) {
+          const post: Post = await Post.new({
+            id         : `${idPrefix}${index.toString(16).padStart(12, '0')}`,
+            owner      : PostFixture.userToPostOwner(executor),
+            title      : v4(),
+            content    : v4(),
+            status     : index % 2 === 0 ? PostStatus.DRAFT : PostStatus.PUBLISHED,
+            createdAt  : new Date(Date.UTC(2020, 0, 1) + Math.min(index, 21) * 1000),
+            publishedAt: index % 2 === 0 ? undefined : new Date(Date.UTC(2020, 0, 2)),
+          });
+          await postRepository.addPost(post);
+          posts.push(post);
+        }
+        orderedPosts = posts.reverse();
+
+        for (const status of [PostStatus.DRAFT, PostStatus.PUBLISHED]) {
+          const otherUserPost: Post = await Post.new({
+            owner    : PostFixture.userToPostOwner(otherUser),
+            title    : v4(),
+            status   : status,
+            createdAt: new Date(Date.UTC(2020, 0, 3)),
+          });
+          const removedPost: Post = await Post.new({
+            owner    : PostFixture.userToPostOwner(executor),
+            title    : v4(),
+            status   : status,
+            createdAt: new Date(Date.UTC(2020, 0, 4)),
+            removedAt: new Date(Date.UTC(2020, 0, 5)),
+          });
+          await postRepository.addPost(otherUserPost);
+          await postRepository.addPost(removedPost);
+        }
+      });
+
+      test.each([
+        {query: {}, start: 0, end: 20},
+        {query: {page: 2}, start: 20, end: 25},
+        {query: {limit: 2}, start: 0, end: 2},
+        {query: {page: 2, limit: 3}, start: 3, end: 6},
+        {query: {page: 6, limit: 5}, start: 25, end: 25},
+        {query: {page: 1, limit: 100}, start: 0, end: 25},
+      ])('When query is $query, expect the requested page of own nonremoved posts', async ({query, start, end}) => {
+        const response: supertest.Response = await supertest(testServer.serverApplication.getHttpServer())
+          .get('/posts/mine')
+          .query(query)
+          .set('x-api-token', accessToken)
+          .expect(HttpStatus.OK);
+
+        ResponseExpect.codeAndMessage(response.body, {code: Code.SUCCESS.code, message: Code.SUCCESS.message});
+        expect(response.body.timestamp).toEqual(expect.any(Number));
+        ResponseExpect.data({response: response.body}, orderedPosts.slice(start, end).map(post => buildExpectedPostDto(post, executor)));
+      });
+
+      test.each([PostStatus.DRAFT, PostStatus.PUBLISHED])('When status is %s, expect it filters before pagination', async (status: PostStatus) => {
+        const matchingPosts: Post[] = orderedPosts.filter(post => post.getStatus() === status);
+
+        for (const page of [1, 2, 4]) {
+          const response: supertest.Response = await supertest(testServer.serverApplication.getHttpServer())
+            .get('/posts/mine')
+            .query({status, page, limit: 5})
+            .set('x-api-token', accessToken)
+            .expect(HttpStatus.OK);
+
+          ResponseExpect.codeAndMessage(response.body, {code: Code.SUCCESS.code, message: Code.SUCCESS.message});
+          ResponseExpect.data({response: response.body}, matchingPosts.slice((page - 1) * 5, page * 5).map(post => buildExpectedPostDto(post, executor)));
+        }
+      });
+
+      test.each([PostStatus.DRAFT, PostStatus.PUBLISHED])('When only status %s is passed, expect default pagination', async (status: PostStatus) => {
+        const response: supertest.Response = await supertest(testServer.serverApplication.getHttpServer())
+          .get('/posts/mine')
+          .query({status})
+          .set('x-api-token', accessToken)
+          .expect(HttpStatus.OK);
+
+        ResponseExpect.codeAndMessage(response.body, {code: Code.SUCCESS.code, message: Code.SUCCESS.message});
+        ResponseExpect.data({response: response.body}, orderedPosts.filter(post => post.getStatus() === status).map(post => buildExpectedPostDto(post, executor)));
+      });
+
+      test.each([
+        'page=0', 'page=-1', 'page=1.5', 'page=abc', 'page=', 'page=NaN', 'page=Infinity', 'page=1&page=2',
+        'limit=0', 'limit=-1', 'limit=101', 'limit=1.5', 'limit=abc', 'limit=', 'limit=NaN', 'limit=Infinity', 'limit=1&limit=2',
+        'status=ARCHIVED', 'status=draft', 'status=', 'status=DRAFT&status=PUBLISHED',
+      ])('When query is invalid (%s), expect USE_CASE_PORT_VALIDATION_ERROR at HTTP 200', async (query: string) => {
+        const response: supertest.Response = await supertest(testServer.serverApplication.getHttpServer())
+          .get(`/posts/mine?${query}`)
+          .set('x-api-token', accessToken)
+          .expect(HttpStatus.OK);
+
+        ResponseExpect.codeAndMessage(response.body, {code: Code.USE_CASE_PORT_VALIDATION_ERROR.code, message: Code.USE_CASE_PORT_VALIDATION_ERROR.message});
+      });
     });
   
     test('When admin requests own post list, expect it returns "ACCESS_DENIED_ERROR" response', async () => {
