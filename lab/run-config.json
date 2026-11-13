@@ -1,0 +1,30 @@
+{
+  "upstream": "https://github.com/pvarentsov/typescript-clean-architecture",
+  "baseCommit": "5c29c39e402c67105ca66ec4dd2a4cf84b285e39",
+  "agent": "Codex CLI",
+  "agentVersion": "0.164.0-alpha.11.1",
+  "model": "gpt-6.1-sol",
+  "reasoningEffort": "ultra",
+  "webSearch": "disabled",
+  "shellNetworkAccess": false,
+  "freshSessionPerRun": true,
+  "baselineRuns": 3,
+  "configuredRuns": 1,
+  "generalizationRuns": 1,
+  "prompt": "lab/prompts/restore-post.txt",
+  "checks": [
+    "npm test -- --runInBand test/unit",
+    "npm run lint",
+    "./node_modules/.bin/tsc --project tsconfig.build.json --skipLibCheck"
+  ],
+  "nodeVersion": "25.3.0",
+  "npmVersion": "11.7.0",
+  "originalChecks": {
+    "unitSuitesPassed": 37,
+    "unitTestsPassed": 99,
+    "lintErrors": 0,
+    "lintWarnings": 95,
+    "compilePassed": true,
+    "e2eStatus": "not_run"
+  }
+}
