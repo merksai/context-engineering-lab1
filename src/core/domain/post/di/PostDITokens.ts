@@ -8,6 +8,7 @@ export class PostDITokens {
   public static readonly GetPostUseCase: unique symbol     = Symbol('GetPostUseCase');
   public static readonly PublishPostUseCase: unique symbol = Symbol('PublishPostUseCase');
   public static readonly RemovePostUseCase: unique symbol  = Symbol('RemovePostUseCase');
+  public static readonly RestorePostUseCase: unique symbol = Symbol('RestorePostUseCase');
   
   // Handlers
   
