@@ -1,0 +1,21 @@
+
+> typescript-clean-architecture@1.0.0 test
+> jest --config jest.json --runInBand test/e2e/tests/post/PostMinePaginationAcceptance.spec.ts
+
+PASS test/e2e/tests/post/PostMinePaginationAcceptance.spec.ts (5.352 s)
+  Post.MinePagination.Acceptance
+    ✓ defaults to page 1 and limit 20, with both statuses and only the current author nonremoved posts (392 ms)
+    ✓ uses the requested page and limit in the database query and returns an empty page past the end (118 ms)
+    ✓ filters each status before pagination, excluding other authors and removed posts before counting the page (223 ms)
+    ✓ orders by createdAt descending then id descending, including deterministic ties across pages (121 ms)
+    ✓ rejects zero, negative, fractional and invalid pages with the existing validation error envelope (117 ms)
+    ✓ rejects zero, negative, over-100, fractional and invalid limits with the existing validation error envelope (117 ms)
+    ✓ rejects invalid status values with body code 1002 (110 ms)
+    ✓ preserves author-only authorization and requires a valid access token (317 ms)
+    ✓ keeps GET /posts published-only, unpaginated, author-filtered and accessible to guests (346 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        5.393 s
+Ran all test suites matching /test\/e2e\/tests\/post\/PostMinePaginationAcceptance.spec.ts/i.

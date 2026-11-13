@@ -1,0 +1,316 @@
+
+> typescript-clean-architecture@1.0.0 test
+> jest --config jest.json --runInBand test/unit
+
+PASS test/unit/core/service/post/usecase/EditPostService.spec.ts
+  EditPostService
+    execute
+      ✓ Expect it edits post and updates record in repository (5 ms)
+      ✓ When post not found, expect it throws Exception
+      ✓ When image not found, expect it throws Exception (1 ms)
+      ✓ When user try to update other people's post, expect it throws Exception (1 ms)
+
+PASS test/unit/core/service/post/usecase/CreatePostService.spec.ts
+  CreatePostService
+    execute
+      ✓ Expect it creates post (2 ms)
+      ✓ When owner not found, expect it throws Exception (1 ms)
+      ✓ When image not found, expect it throws Exception (1 ms)
+
+PASS test/unit/core/domain/post/entity/Post.spec.ts
+  Post
+    new
+      ✓ When input optional args are empty, expect it creates Post instance with default parameters (1 ms)
+      ✓ When input optional args are set, expect it creates Post instance with custom parameters (1 ms)
+    edit
+      ✓ When input args are empty, expect it doesn't edit Post instance (1 ms)
+      ✓ When input args are set, expect it edits Post instance
+    publish
+      ✓ Expect it marks Post instance as published (1 ms)
+    remove
+      ✓ Expect it marks Post instance as removed
+
+PASS test/unit/core/domain/media/entity/Media.spec.ts
+  Media
+    new
+      ✓ When input optional args are empty, expect it creates Media instance with default parameters (2 ms)
+      ✓ When input optional args are set, expect it creates Media instance with custom parameters (1 ms)
+    edit
+      ✓ When input args are empty, expect it doesn't edit Media instance
+      ✓ When input args are set, expect it edits Media instance
+    remove
+      ✓ Expect it marks Media instance as removed
+
+PASS test/unit/core/domain/user/entity/User.spec.ts
+  User
+    new
+      ✓ When input optional args are empty, expect it creates User instance with default parameters (110 ms)
+      ✓ When input optional args are set, expect it creates User instance with custom parameters (102 ms)
+    edit
+      ✓ When input args are empty, expect it doesn't edit User instance (104 ms)
+      ✓ When input args are set, expect it edits User instance (101 ms)
+    remove
+      ✓ Expect it marks User instance as removed (102 ms)
+    comparePassword
+      ✓ When password is correct, expect it returns TRUE (202 ms)
+      ✓ When password is not correct, expect it returns FALSE (203 ms)
+
+PASS test/unit/core/service/media/usecase/RemoveMediaService.spec.ts
+  RemoveMediaService
+    execute
+      ✓ Expect it removes media and sends event about it
+      ✓ When media not found, expect it throws Exception
+      ✓ When user try to remove other people's media, expect it throws Exception
+
+PASS test/unit/core/service/post/usecase/GetPostService.spec.ts
+  GetPostService
+    execute
+      ✓ When user try to get own draft post, expect it returns post (1 ms)
+      ✓ When user try to get own published post, expect it returns post (1 ms)
+      ✓ When post not found, expect it throws Exception
+      ✓ When user try to get other people's published post, expect it returns post (3 ms)
+      ✓ When user try to get other people's draft post, expect it throws Exception
+
+PASS test/unit/core/service/media/usecase/EditMediaService.spec.ts
+  EditMediaService
+    execute
+      ✓ Expect it edits media and updates media record in repository (2 ms)
+      ✓ When media not found, expect it throws Exception
+      ✓ When user try to update other people's media, expect it throws Exception (1 ms)
+
+PASS test/unit/core/service/media/usecase/CreateMediaService.spec.ts
+  CreateMediaService
+    execute
+      ✓ Expect it uploads media file and adds media record to repository (1 ms)
+
+PASS test/unit/core/service/post/usecase/PublishPostService.spec.ts
+  PublishPostService
+    execute
+      ✓ Expect it publishes post (1 ms)
+      ✓ When post not found, expect it throws Exception
+      ✓ When user try to publish other people's post, expect it throws Exception
+
+PASS test/unit/core/service/media/usecase/GetMediaService.spec.ts
+  GetMediaService
+    execute
+      ✓ Expect it returns media (2 ms)
+      ✓ When media not found, expect it throws Exception
+      ✓ When user try to get other people's media, expect it throws Exception
+
+PASS test/unit/core/service/post/usecase/GetPostListService.spec.ts
+  GetPostListService
+    execute
+      ✓ Expect it returns post list (1 ms)
+      ✓ Expect owner and status filters and pagination to be passed to the repository
+      ✓ Expect pagination defaults for {"page": 2}
+      ✓ Expect pagination defaults for {"limit": 5}
+      ✓ Expect pagination defaults for {"limit": 100, "page": 1}
+      ✓ Expect the public list to remain unpaginated and filtered by published status
+
+PASS test/unit/core/service/post/usecase/RemovePostService.spec.ts
+  RemovePostService
+    execute
+      ✓ Expect it removes post
+      ✓ When post not found, expect it throws Exception
+      ✓ When user try to remove other people's post, expect it throws Exception (1 ms)
+
+PASS test/unit/core/service/user/usecase/CreateUserService.spec.ts
+  CreateUserService
+    execute
+      ✓ Expect it creates user (212 ms)
+      ✓ When user already exists, expect it throws Exception
+
+PASS test/unit/infrastructure/adapter/persistence/typeorm/repository/post/TypeOrmPostRepositoryAdapter.spec.ts
+  TypeOrmPostRepositoryAdapter
+    findPosts
+      ✓ applies limit and offset with stable ordering to the filtered query (4 ms)
+      ✓ applies limit alone with stable ordering to the filtered query (1 ms)
+      ✓ applies offset alone with stable ordering to the filtered query (1 ms)
+      ✓ applies zero limit and offset with stable ordering to the filtered query (1 ms)
+      ✓ preserves the unpaginated list without a limit, offset or ordering (4 ms)
+
+PASS test/unit/core/service/media/handler/HandleGetMediaPreviewQueryService.spec.ts
+  HandleGetMediaPreviewQueryService
+    handle
+      ✓ When media found, expect it returns media preview (1 ms)
+      ✓ When media not found, expect it returns nothing
+
+PASS test/unit/core/domain/post/usecase/dto/PostUseCaseDto.spec.ts
+  PostUseCaseDto
+    newFromPost
+      ✓ Expect it creates PostUseCaseDto instance with required parameters (1 ms)
+    newListFromPosts
+      ✓ Expect it creates PostUseCaseDto instances with required parameters (1 ms)
+
+PASS test/unit/core/service/user/handler/HandleGetUserPreviewQueryService.spec.ts
+  HandleGetUserPreviewQueryService
+    handle
+      ✓ When user found, expect it returns user preview (106 ms)
+      ✓ When user not found, expect it returns nothing (1 ms)
+
+PASS test/unit/core/service/user/usecase/GetUserService.spec.ts
+  GetUserService
+    execute
+      ✓ Expect it returns user (106 ms)
+      ✓ When user not found, expect it throws Exception
+
+PASS test/unit/core/service/post/handler/HandlePostImageRemovedEventService.spec.ts
+  HandlePostImageRemovedEventService
+    execute
+      ✓ When image media is removed, expect it sets "imageId = null" for all dependent posts (1 ms)
+      ✓ When not image media is removed, expect it does not nothing
+
+PASS test/unit/core/service/media/usecase/GetMediaListService.spec.ts
+  GetMediaListService
+    execute
+      ✓ Expect it returns media list (1 ms)
+
+PASS test/unit/core/service/media/handler/HandleDoesMediaExistQueryService.spec.ts
+  HandleDoesMediaExistQueryService
+    handle
+      ✓ When found media count is greater than 0, expect it returns positive result (1 ms)
+      ✓ When found media count is 0, expect it returns negative result
+
+PASS test/unit/core/common/api/CoreApiResponse.spec.ts
+  CoreApiResponse
+    success
+      ✓ When input args are empty, expect it creates success response with default parameters
+      ✓ When input args are set, expect it creates success response with custom parameters
+    error
+      ✓ When input args are empty, expect it creates error response with default parameters (1 ms)
+      ✓ When input args are set, expect it creates error response with custom parameters
+
+PASS test/unit/core/domain/media/usecase/dto/MediaUseCaseDto.spec.ts
+  MediaUseCaseDto
+    newFromMedia
+      ✓ Expect it creates MediaUseCaseDto instance with required parameters (1 ms)
+    newListFromMedias
+      ✓ Expect it creates MediaUseCaseDto instances with required parameters
+
+PASS test/unit/infrastructure/adapter/usecase/post/GetPostListAdapter.spec.ts
+  GetPostListAdapter
+    ✓ Expect decimal query strings to become validated pagination numbers (1 ms)
+    ✓ Expect omitted pagination and status to stay omitted for the public list
+    ✓ Expect invalid query $#: {"page":"0"} to use the project validation error (3 ms)
+    ✓ Expect invalid query $#: {"page":"-1"} to use the project validation error (1 ms)
+    ✓ Expect invalid query $#: {"page":"1.5"} to use the project validation error
+    ✓ Expect invalid query $#: {"page":"abc"} to use the project validation error
+    ✓ Expect invalid query $#: {"page":""} to use the project validation error (1 ms)
+    ✓ Expect invalid query $#: {"page":" "} to use the project validation error
+    ✓ Expect invalid query $#: {"page":"1e2"} to use the project validation error (1 ms)
+    ✓ Expect invalid query $#: {"page":["1","2"]} to use the project validation error
+    ✓ Expect invalid query $#: {"page":{"value":"1"}} to use the project validation error
+    ✓ Expect invalid query $#: {"limit":"0"} to use the project validation error
+    ✓ Expect invalid query $#: {"limit":"-1"} to use the project validation error
+    ✓ Expect invalid query $#: {"limit":"101"} to use the project validation error (1 ms)
+    ✓ Expect invalid query $#: {"limit":"1.5"} to use the project validation error
+    ✓ Expect invalid query $#: {"limit":"abc"} to use the project validation error
+    ✓ Expect invalid query $#: {"limit":""} to use the project validation error (1 ms)
+    ✓ Expect invalid query $#: {"limit":" "} to use the project validation error
+    ✓ Expect invalid query $#: {"limit":"0x10"} to use the project validation error
+    ✓ Expect invalid query $#: {"limit":["1","2"]} to use the project validation error
+    ✓ Expect invalid query $#: {"limit":{"value":"1"}} to use the project validation error
+    ✓ Expect invalid query $#: {"status":""} to use the project validation error
+    ✓ Expect invalid query $#: {"status":"draft"} to use the project validation error
+    ✓ Expect invalid query $#: {"status":"REMOVED"} to use the project validation error
+    ✓ Expect invalid query $#: {"status":["DRAFT","PUBLISHED"]} to use the project validation error
+    ✓ Expect invalid query $#: {"status":{"value":"DRAFT"}} to use the project validation error
+    ✓ Expect status DRAFT to be accepted
+    ✓ Expect status PUBLISHED to be accepted
+
+PASS test/unit/core/common/entity/Entity.spec.ts
+  Entity
+    getId
+      ✓ When id is set, expect it returns id (1 ms)
+      ✓ When id is not set, expect it throws Exception
+    validate
+      ✓ When MockEntity is valid, expect it doesn't throw Exception
+      ✓ When MockEntity is not valid, expect it throws Exception (1 ms)
+
+PASS test/unit/core/domain/user/usecase/dto/UserUseCaseDto.spec.ts
+  UserUseCaseDto
+    newFromUser
+      ✓ Expect it creates UserUseCaseDto instance with required parameters (108 ms)
+    newListFromUsers
+      ✓ Expect it creates UserUseCaseDto instances with required parameters (102 ms)
+
+PASS test/unit/core/common/util/assert/CoreAssert.spec.ts
+  CoreAssert
+    isTrue
+      ✓ When expression is TRUE, expect it doesn't throw error
+      ✓ When expression is FALSE, expect it throws error
+    isFalse
+      ✓ When expression is FALSE, expect it doesn't throw error
+      ✓ When expression is TRUE, expect it throws error
+    notEmpty
+      ✓ When expression is not <NULL|UNDEFINED>, expect it returns expression
+      ✓ When expression is NULL, expect it throws error
+      ✓ When expression is UNDEFINED, expect it throws error
+
+PASS test/unit/core/common/adapter/usecase/UseCaseValidatableAdapter.spec.ts
+  UseCaseValidatableAdapter
+    validate
+      ✓ When MockAdapter is valid, expect it doesn't throw Exception
+      ✓ When MockAdapter is not valid, expect it throws Exception
+
+PASS test/unit/core/common/util/class-validator/ClassValidator.spec.ts
+  ClassValidator
+    validate
+      ✓ When MockClass is valid, expect it doesn't return validation details
+      ✓ When MockClass is not valid, expect it returns object with validation details
+
+PASS test/unit/core/common/value-object/ValueObject.spec.ts
+  ValueObject
+    validate
+      ✓ When MockValueObject is valid, expect it doesn't throw Exception
+      ✓ When MockValueObject is not valid, expect it throws Exception (1 ms)
+
+PASS test/unit/core/common/exception/Exception.spec.ts
+  Exception
+    new
+      ✓ When input data & overrideMessage args are empty, expect it creates Exception instance with default parameters
+      ✓ When input data & overrideMessage args are set, expect it creates Exception instance with custom parameters
+
+PASS test/unit/core/common/cqers/query/queries/user/GetUserPreviewQuery.spec.ts
+  GetUserPreviewQuery
+    new
+      ✓ When input options are empty, expect it creates GetUserPreviewQuery instance with default parameters
+      ✓ When input args are set, expect it creates GetUserPreviewQuery instance with custom parameters
+
+PASS test/unit/core/common/cqers/query/queries/media/GetMediaPreviewQuery.spec.ts
+  GetMediaPreviewQuery
+    new
+      ✓ When input args are empty, expect it creates GetMediaPreviewQuery instance with default parameters (1 ms)
+      ✓ When input args are set, expect it creates GetMediaPreviewQuery instance with custom parameters
+
+PASS test/unit/core/common/cqers/query/queries/media/DoesMediaExistQuery.spec.ts
+  DoesMediaExistQuery
+    new
+      ✓ When input args are empty, expect it creates DoesMediaExistQuery instance with default parameters (1 ms)
+      ✓ When input args are set, expect it creates DoesMediaExistQuery instance with custom parameters
+
+PASS test/unit/core/common/cqers/query/queries/media/result/GetMediaPreviewQueryResult.spec.ts
+  GetMediaPreviewQueryResult
+    new
+      ✓ Expect it creates GetMediaPreviewQueryResult instance with required parameters (1 ms)
+
+PASS test/unit/core/common/cqers/query/queries/user/result/GetUserPreviewQueryResult.spec.ts
+  GetUserPreviewQueryResult
+    new
+      ✓ Expect it creates GetUserPreviewQueryResult instance with required parameters (1 ms)
+
+PASS test/unit/core/common/cqers/event/events/media/MediaRemovedEvent.spec.ts
+  MediaRemovedEvent
+    new
+      ✓ Expect it creates MediaRemovedEvent instance with required parameters
+
+PASS test/unit/core/common/cqers/query/queries/media/result/DoesMediaExistQueryResult.spec.ts
+  DoesMediaExistQueryResult
+    new
+      ✓ Expect it creates DoesMediaExistQueryResult instance with required parameters
+
+Test Suites: 39 passed, 39 total
+Tests:       137 passed, 137 total
+Snapshots:   0 total
+Time:        8.674 s
+Ran all test suites matching /test\/unit/i.

@@ -1,0 +1,79 @@
+{
+  "acceptedResultCommit": "9b32d31ad04346ba6d4b24e4b34a90e33d649714",
+  "integrationCommit": "2d514929071d1776041da6783d1666d022dfbe62",
+  "sourceTestFilesIdentical": 255,
+  "nodeVersion": "18.20.8",
+  "checks": {
+    "type-app": {
+      "command": [
+        "./node_modules/.bin/tsc",
+        "--project",
+        "tsconfig.build.json",
+        "--skipLibCheck",
+        "--noEmit"
+      ],
+      "exitCode": 0,
+      "nodeVersion": "18.20.8",
+      "nodeOptions": "--dns-result-order=ipv4first"
+    },
+    "e2e": {
+      "command": [
+        "npm",
+        "test",
+        "--",
+        "--runInBand",
+        "--cacheDirectory=.coverage/jest-cache",
+        "test/e2e"
+      ],
+      "exitCode": 0,
+      "nodeVersion": "18.20.8",
+      "nodeOptions": "--dns-result-order=ipv4first"
+    },
+    "lint": {
+      "command": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "exitCode": 0,
+      "nodeVersion": "18.20.8",
+      "nodeOptions": "--dns-result-order=ipv4first"
+    },
+    "type-all": {
+      "command": [
+        "./node_modules/.bin/tsc",
+        "--project",
+        "tsconfig.json",
+        "--skipLibCheck",
+        "--noEmit"
+      ],
+      "exitCode": 0,
+      "nodeVersion": "18.20.8",
+      "nodeOptions": "--dns-result-order=ipv4first"
+    },
+    "unit": {
+      "command": [
+        "npm",
+        "test",
+        "--",
+        "--runInBand",
+        "--cacheDirectory=.coverage/jest-cache",
+        "test/unit"
+      ],
+      "exitCode": 0,
+      "nodeVersion": "18.20.8",
+      "nodeOptions": "--dns-result-order=ipv4first"
+    },
+    "diff-check": {
+      "command": [
+        "git",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "exitCode": 0,
+      "nodeVersion": "18.20.8",
+      "nodeOptions": "--dns-result-order=ipv4first"
+    }
+  }
+}

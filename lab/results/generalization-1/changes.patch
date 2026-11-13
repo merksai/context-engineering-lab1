@@ -1,0 +1,630 @@
+diff --git a/.agents/skills/implement-api-use-case/SKILL.md b/.agents/skills/implement-api-use-case/SKILL.md
+new file mode 100644
+index 0000000..42c30cf
+--- /dev/null
++++ b/.agents/skills/implement-api-use-case/SKILL.md
+@@ -0,0 +1,26 @@
++---
++name: implement-api-use-case
++description: Добавление и изменение REST use case в этом TypeScript Clean Architecture проекте, от входного порта и бизнес-сервиса до HTTP-контракта и DI. Применять также при изменении существующего сценария; не требуется для правок только документации или форматирования.
++---
++
++# REST use case
++
++Сохраняй соглашения R01-R07 из корневого `AGENTS.md`. Все пути ниже указаны от корня репозитория; читай только материалы, нужные текущему изменению.
++
++## Выбрать существующий путь
++
++Для изменяемого сценария проследи его текущую цепочку: controller -> adapter/port -> use case interface -> service -> domain/repository port, затем DI token и provider. При добавлении найди близкий сценарий того же домена. Используй его как образец размещения, а условия доступа, поля и результат выводи из запроса пользователя и действующих контрактов.
++
++- Если нужна форма входа или HTTP-обвязка, читай соответствующий adapter и controller. Небольшой пример: `src/infrastructure/adapter/usecase/user/CreateUserAdapter.ts`, `src/application/api/http-rest/controller/UserController.ts`.
++- Если меняется бизнес-логика, читай связанные entity, persistence port и service. Пример связи портов, ошибок и DTO: `src/core/service/user/usecase/CreateUserService.ts`. Для взаимодействия доменов через query port: `src/core/service/post/usecase/EditPostService.ts`.
++- Если меняются provider или транзакционность, сначала читай конкретный use case interface. Сравнивать достаточно нужную ветвь: обычный `src/core/domain/user/usecase/CreateUserUseCase.ts` + `src/application/di/UserModule.ts`; транзакционный `src/core/domain/post/usecase/EditPostUseCase.ts` + `src/application/di/PostModule.ts`. Механику commit/rollback читай в `src/infrastructure/transaction/TransactionalUseCaseWrapper.ts`, только если затронуты эти hooks.
++
++## Провести изменение через слои
++
++1. Определи вход, результат, условия доступа, ошибки и наблюдаемые изменения состояния. Для существующего сценария сначала установи, какая часть поведения меняется и какие его вызовы/тесты зависят от контракта.
++2. Согласуй port, interface и реализацию. Новые контракты размещай рядом с существующими в `src/core/domain/<domain>/`; реализацию - в `src/core/service/<domain>/usecase/`. При модификации обновляй действующую цепочку; новый сценарий добавляй, если это требуется задачей. Сохраняй бизнес-операции в домене и orchestration через порты в сервисе.
++3. Согласуй входной adapter с port и вызывающей стороной (R03). Источник доверенного пользователя бери из существующего auth-контекста контроллера, если сценарий его использует. Обнови затронутые HTTP-модели в `controller/documentation/<domain>/` и возвращаемый тип согласно R04-R06.
++4. Проверь DI token, список `inject`, порядок аргументов конструктора и регистрацию provider в модуле домена. Решение о wrapper принимай по объявленному interface (R07), а не по наличию записи в repository.
++5. Добавь или измени тесты наблюдаемого поведения. Для service используй соседний unit-тест (например, `test/unit/core/service/user/usecase/CreateUserService.spec.ts`); для HTTP-контракта - соседний E2E (например, `test/e2e/tests/user/User.spec.ts`). По затронутому поведению проверь успешный результат/состояние, входную валидацию, ошибки и доступ; при изменении DTO проверь его публичные поля. E2E-файлы можно подготовить без сетевого запуска.
++
++Запусти применимые команды из `AGENTS.md`, сохраняя локальный кеш Jest даже для одного файла. Просмотри diff по R01-R07 и сообщи выполненные проверки, их результат и оставшиеся ограничения. Не объявляй E2E успешными по одному лишь прохождению unit-тестов.
+diff --git a/AGENTS.md b/AGENTS.md
+new file mode 100644
+index 0000000..135fe70
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,35 @@
++# Работа с проектом
++
++При добавлении или изменении REST use case обязательно прочитай [implement-api-use-case](.agents/skills/implement-api-use-case/SKILL.md) до правки кода. Для остальных задач этот skill не требуется.
++
++## Карта
++
++- `src/core/domain/<domain>/` - сущности, входные порты, контракты use case, выходные DTO и DI tokens.
++- `src/core/service/<domain>/` - реализации бизнес-сценариев через порты.
++- `src/infrastructure/` - валидируемые входные адаптеры, persistence и transaction wrapper.
++- `src/application/api/http-rest/` - контроллеры, auth, документация и общий фильтр ошибок; `src/application/di/` - сборка зависимостей.
++- `test/unit/` - проверки домена и сервисов; `test/e2e/` - HTTP-контракт с PostgreSQL и Minio.
++
++## Семь соглашений
++
++1. **R01 - границы core.** В `src/core/` не добавляй импорты Nest, TypeORM, `@application` или `@infrastructure` (включая относительные аналоги). Сервис зависит от core-портов: [CreateUserService](src/core/service/user/usecase/CreateUserService.ts).
++2. **R02 - тонкий контроллер.** Контроллер вызывает интерфейс use case; репозитории и конкретные реализации сервисов подключаются в DI-модуле: [UserController](src/application/api/http-rest/controller/UserController.ts), [UserModule](src/application/di/UserModule.ts).
++3. **R03 - жизненный цикл адаптера.** Входной adapter реализует port, наследует `UseCaseValidatableAdapter`, задает `@Exclude`/`@Expose` и валидаторы. Его async `new()` делает `plainToClass`, затем `await adapter.validate()`; контроллер ожидает фабрику перед `execute`: [CreateUserAdapter](src/infrastructure/adapter/usecase/user/CreateUserAdapter.ts).
++4. **R04 - бизнес-ошибки.** Используй `Exception.new({code: Code...})`, при необходимости через `CoreAssert`. Сериализацию оставляй [NestHttpExceptionFilter](src/application/api/http-rest/exception-filter/NestHttpExceptionFilter.ts). Текущий HTTP-контракт передает прикладной код ошибки в теле при HTTP 200: [User.spec.ts](test/e2e/tests/user/User.spec.ts).
++5. **R05 - общий ответ.** REST-метод возвращает `CoreApiResponse<T>` через `CoreApiResponse.success(result)` или `success()` для `void`; общий envelope содержит `code`, `message`, `timestamp`, `data`: [CoreApiResponse](src/core/common/api/CoreApiResponse.ts), [PostController](src/application/api/http-rest/controller/PostController.ts).
++6. **R06 - результат сценария.** Наружу возвращается use case DTO или `void` по контракту, без доменной сущности или ORM-модели. Преобразование выполняется в сервисе: [CreateUserService](src/core/service/user/usecase/CreateUserService.ts), [UserUseCaseDto](src/core/domain/user/usecase/dto/UserUseCaseDto.ts).
++7. **R07 - DI и транзакции.** Use case регистрируется и внедряется через domain DI token. `TransactionalUseCaseWrapper` нужен только контракту, явно расширяющему `TransactionalUseCase`: [EditPostUseCase](src/core/domain/post/usecase/EditPostUseCase.ts), [PostModule](src/application/di/PostModule.ts). Запись сама по себе не является таким признаком: [CreateUserUseCase](src/core/domain/user/usecase/CreateUserUseCase.ts) расширяет обычный `UseCase`, [UserModule](src/application/di/UserModule.ts) подключает сервис без wrapper.
++
++## Проверки
++
++Команды выполняются из корня с установленными зависимостями. В среде запуска сеть отключена; E2E с внешними сервисами выполняет отдельный evaluator. Указывай, какие проверки запускал сам. Внешняя оценка использует Node 18; текущую версию оболочки уточняй через `node --version`.
++
++```sh
++npm test -- --runInBand --cacheDirectory=.coverage/jest-cache test/unit
++npm run lint
++./node_modules/.bin/tsc --project tsconfig.build.json --skipLibCheck --noEmit
++./node_modules/.bin/tsc --project tsconfig.json --skipLibCheck --noEmit
++git diff --check
++```
++
++Кеш Jest держи внутри проекта и при точечном запуске. `npm run build` вызывает установку зависимостей из [scripts/build.sh](scripts/build.sh); для проверки компиляции достаточно прямых команд выше. Состав тестов и aliases заданы в [jest.json](jest.json) и [tsconfig.json](tsconfig.json).
+diff --git a/src/application/api/http-rest/controller/PostController.ts b/src/application/api/http-rest/controller/PostController.ts
+index 39dcbe6..6ba7d49 100644
+--- a/src/application/api/http-rest/controller/PostController.ts
++++ b/src/application/api/http-rest/controller/PostController.ts
+@@ -3,6 +3,7 @@ import { HttpUser } from '@application/api/http-rest/auth/decorator/HttpUser';
+ import { HttpUserPayload } from '@application/api/http-rest/auth/type/HttpAuthTypes';
+ import { HttpRestApiModelCreatePostBody } from '@application/api/http-rest/controller/documentation/post/HttpRestApiModelCreatePostBody';
+ import { HttpRestApiModelEditPostBody } from '@application/api/http-rest/controller/documentation/post/HttpRestApiModelEditPostBody';
++import { HttpRestApiModelGetMinePostListQuery } from '@application/api/http-rest/controller/documentation/post/HttpRestApiModelGetMinePostListQuery';
+ import { HttpRestApiModelGetPostListQuery } from '@application/api/http-rest/controller/documentation/post/HttpRestApiModelGetPostListQuery';
+ import { HttpRestApiResponsePost } from '@application/api/http-rest/controller/documentation/post/HttpRestApiResponsePost';
+ import { HttpRestApiResponsePostList } from '@application/api/http-rest/controller/documentation/post/HttpRestApiResponsePostList';
+@@ -126,11 +127,20 @@ export class PostController {
+   @HttpAuth(UserRole.AUTHOR)
+   @HttpCode(HttpStatus.OK)
+   @ApiBearerAuth()
++  @ApiQuery({name: 'page', required: false, schema: {type: 'integer', minimum: 1, default: 1}})
++  @ApiQuery({name: 'limit', required: false, schema: {type: 'integer', minimum: 1, maximum: 100, default: 20}})
++  @ApiQuery({name: 'status', enum: PostStatus, required: false})
+   @ApiResponse({status: HttpStatus.OK, type: HttpRestApiResponsePostList})
+-  public async getMinePostList(@HttpUser() user: HttpUserPayload): Promise<CoreApiResponse<PostUseCaseDto[]>> {
++  public async getMinePostList(
++    @HttpUser() user: HttpUserPayload,
++    @Query() query: HttpRestApiModelGetMinePostListQuery
++  ): Promise<CoreApiResponse<PostUseCaseDto[]>> {
+     const adapter: GetPostListAdapter = await GetPostListAdapter.new({
+       executorId: user.id,
+       ownerId: user.id,
++      page: query.page ?? 1,
++      limit: query.limit ?? 20,
++      status: query.status,
+     });
+     const posts: PostUseCaseDto[] = await this.getPostListUseCase.execute(adapter);
+     this.setFileStorageBasePath(posts);
+diff --git a/src/application/api/http-rest/controller/documentation/post/HttpRestApiModelGetMinePostListQuery.ts b/src/application/api/http-rest/controller/documentation/post/HttpRestApiModelGetMinePostListQuery.ts
+new file mode 100644
+index 0000000..3c9d7bb
+--- /dev/null
++++ b/src/application/api/http-rest/controller/documentation/post/HttpRestApiModelGetMinePostListQuery.ts
+@@ -0,0 +1,13 @@
++import { PostStatus } from '@core/common/enums/PostEnums';
++import { ApiProperty } from '@nestjs/swagger';
++
++export class HttpRestApiModelGetMinePostListQuery {
++  @ApiProperty({type: 'integer', minimum: 1, default: 1, required: false})
++  public page?: number;
++
++  @ApiProperty({type: 'integer', minimum: 1, maximum: 100, default: 20, required: false})
++  public limit?: number;
++
++  @ApiProperty({enum: PostStatus, required: false})
++  public status?: PostStatus;
++}
+diff --git a/src/core/domain/post/port/usecase/GetPostListPort.ts b/src/core/domain/post/port/usecase/GetPostListPort.ts
+index eef71d1..61eed22 100644
+--- a/src/core/domain/post/port/usecase/GetPostListPort.ts
++++ b/src/core/domain/post/port/usecase/GetPostListPort.ts
+@@ -4,4 +4,6 @@ export interface GetPostListPort {
+   executorId: string;
+   ownerId?: string;
+   status?: PostStatus;
++  page?: number;
++  limit?: number;
+ }
+diff --git a/src/core/service/post/usecase/GetPostListService.ts b/src/core/service/post/usecase/GetPostListService.ts
+index bb91f3b..df98446 100644
+--- a/src/core/service/post/usecase/GetPostListService.ts
++++ b/src/core/service/post/usecase/GetPostListService.ts
+@@ -1,3 +1,4 @@
++import { RepositoryFindOptions } from '@core/common/persistence/RepositoryOptions';
+ import { Post } from '@core/domain/post/entity/Post';
+ import { PostRepositoryPort } from '@core/domain/post/port/persistence/PostRepositoryPort';
+ import { GetPostListPort } from '@core/domain/post/port/usecase/GetPostListPort';
+@@ -11,10 +12,16 @@ export class GetPostListService implements GetPostListUseCase {
+   ) {}
+   
+   public async execute(payload: GetPostListPort): Promise<PostUseCaseDto[]> {
++    let options: RepositoryFindOptions | undefined;
++    if (payload.page !== undefined || payload.limit !== undefined) {
++      const limit: number = payload.limit ?? 20;
++      options = {limit, offset: ((payload.page ?? 1) - 1) * limit};
++    }
++
+     const posts: Post[] = await this.postRepository.findPosts({
+       ownerId: payload.ownerId,
+       status: payload.status,
+-    });
++    }, options);
+     
+     return PostUseCaseDto.newListFromPosts(posts);
+   }
+diff --git a/src/infrastructure/adapter/persistence/typeorm/repository/post/TypeOrmPostRepositoryAdapter.ts b/src/infrastructure/adapter/persistence/typeorm/repository/post/TypeOrmPostRepositoryAdapter.ts
+index 9202aa6..83962bd 100644
+--- a/src/infrastructure/adapter/persistence/typeorm/repository/post/TypeOrmPostRepositoryAdapter.ts
++++ b/src/infrastructure/adapter/persistence/typeorm/repository/post/TypeOrmPostRepositoryAdapter.ts
+@@ -45,11 +45,14 @@ export class TypeOrmPostRepositoryAdapter extends BaseRepository<TypeOrmPost> im
+     if (!options.includeRemoved) {
+       query.andWhere(this.excludeRemovedPostClause);
+     }
+-    if (options.limit) {
++    if (options.limit !== undefined || options.offset !== undefined) {
++      query.orderBy(`${this.postAlias}.createdAt`, 'DESC').addOrderBy(`${this.postAlias}.id`, 'DESC');
++    }
++    if (options.limit !== undefined) {
+       query.limit(options.limit);
+     }
+-    if (options.offset) {
+-      query.limit(options.offset);
++    if (options.offset !== undefined) {
++      query.offset(options.offset);
+     }
+     
+     const ormPosts: TypeOrmPost[] = await query.getMany();
+diff --git a/src/infrastructure/adapter/usecase/post/GetPostListAdapter.ts b/src/infrastructure/adapter/usecase/post/GetPostListAdapter.ts
+index f5d4302..92ec9d7 100644
+--- a/src/infrastructure/adapter/usecase/post/GetPostListAdapter.ts
++++ b/src/infrastructure/adapter/usecase/post/GetPostListAdapter.ts
+@@ -1,8 +1,8 @@
+ import { UseCaseValidatableAdapter } from '@core/common/adapter/usecase/UseCaseValidatableAdapter';
+ import { PostStatus } from '@core/common/enums/PostEnums';
+ import { GetPostListPort } from '@core/domain/post/port/usecase/GetPostListPort';
+-import { Exclude, Expose, plainToClass } from 'class-transformer';
+-import { IsEnum, IsOptional, IsUUID } from 'class-validator';
++import { Exclude, Expose, plainToClass, Transform } from 'class-transformer';
++import { IsEnum, IsInt, IsOptional, IsUUID, Max, Min } from 'class-validator';
+ 
+ @Exclude()
+ export class GetPostListAdapter extends UseCaseValidatableAdapter implements GetPostListPort {
+@@ -20,6 +20,21 @@ export class GetPostListAdapter extends UseCaseValidatableAdapter implements Get
+   @IsOptional()
+   @IsEnum(PostStatus)
+   public status?: PostStatus;
++
++  @Expose()
++  @IsOptional()
++  @Transform(({value}) => typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value)
++  @IsInt()
++  @Min(1)
++  public page?: number;
++
++  @Expose()
++  @IsOptional()
++  @Transform(({value}) => typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value)
++  @IsInt()
++  @Min(1)
++  @Max(100)
++  public limit?: number;
+   
+   public static async new(payload: GetPostListPort): Promise<GetPostListAdapter> {
+     const adapter: GetPostListAdapter = plainToClass(GetPostListAdapter, payload);
+diff --git a/test/e2e/tests/post/PostGetCommonList.spec.ts b/test/e2e/tests/post/PostGetCommonList.spec.ts
+index 604cf63..d22d904 100644
+--- a/test/e2e/tests/post/PostGetCommonList.spec.ts
++++ b/test/e2e/tests/post/PostGetCommonList.spec.ts
+@@ -48,6 +48,31 @@ describe('Post.GetCommonList', () => {
+     test('When guest requests common post list, expect it returns list with only published posts', async () => {
+       await expectItReturnsListWithPublishedPosts(UserRole.GUEST, testServer, userFixture, postFixture);
+     });
++
++    test('When common list contains more than twenty posts, expect all published posts regardless of mine query parameters', async () => {
++      const executor: User = await userFixture.insertUser({role: UserRole.AUTHOR, email: `${v4()}@email.com`, password: v4()});
++      const {accessToken} = await AuthFixture.loginUser({id: executor.getId()});
++      const publishedPosts: Post[] = [];
++
++      for (let index: number = 0; index < 21; index++) {
++        publishedPosts.push(await postFixture.insertPost({owner: executor, status: PostStatus.PUBLISHED, withImage: false}));
++      }
++      await postFixture.insertPost({owner: executor, status: PostStatus.DRAFT, withImage: false});
++
++      for (const query of [{}, {page: 2, limit: 1, status: PostStatus.DRAFT}]) {
++        const response: supertest.Response = await supertest(testServer.serverApplication.getHttpServer())
++          .get('/posts')
++          .query(query)
++          .set('x-api-token', accessToken)
++          .expect(HttpStatus.OK);
++
++        const receivedPosts: PostUseCaseDto[] = response.body.data.filter((post: PostUseCaseDto) => post.owner.id === executor.getId());
++
++        ResponseExpect.codeAndMessage(response.body, {code: Code.SUCCESS.code, message: Code.SUCCESS.message});
++        expect(receivedPosts).toHaveLength(21);
++        expect(receivedPosts).toEqual(expect.arrayContaining(publishedPosts.map(post => buildExpectedPostDto(post, executor))));
++      }
++    });
+     
+     test('When access token is not passed, expect it returns "UNAUTHORIZED_ERROR" response', async () => {
+       await AuthExpect.unauthorizedError({method: 'get', path: '/posts'}, testServer);
+@@ -117,4 +142,4 @@ function buildExpectedPostDto(post: Post, owner: User): Record<string, unknown>
+     editedAt   : post?.getEditedAt()?.getTime() || null,
+     publishedAt: post?.getPublishedAt()?.getTime() || null,
+   };
+-}
+\ No newline at end of file
++}
+diff --git a/test/e2e/tests/post/PostGetMineList.spec.ts b/test/e2e/tests/post/PostGetMineList.spec.ts
+index 97f0bc3..abeeb82 100644
+--- a/test/e2e/tests/post/PostGetMineList.spec.ts
++++ b/test/e2e/tests/post/PostGetMineList.spec.ts
+@@ -1,7 +1,9 @@
+ import { Code } from '@core/common/code/Code';
+ import { PostStatus } from '@core/common/enums/PostEnums';
+ import { UserRole } from '@core/common/enums/UserEnums';
++import { PostDITokens } from '@core/domain/post/di/PostDITokens';
+ import { Post } from '@core/domain/post/entity/Post';
++import { PostRepositoryPort } from '@core/domain/post/port/persistence/PostRepositoryPort';
+ import { PostUseCaseDto } from '@core/domain/post/usecase/dto/PostUseCaseDto';
+ import { User } from '@core/domain/user/entity/User';
+ import { HttpStatus } from '@nestjs/common';
+@@ -40,6 +42,114 @@ describe('Post.GetMineList', () => {
+     test('When author requests own post list, expect it returns all author\'s posts', async () => {
+       await expectItReturnsListWithMinePosts(UserRole.AUTHOR, testServer, userFixture, postFixture);
+     });
++
++    describe('Pagination and status filters', () => {
++      let executor: User;
++      let accessToken: string;
++      let orderedPosts: Post[];
++
++      beforeAll(async () => {
++        executor = await userFixture.insertUser({role: UserRole.AUTHOR, email: `${v4()}@email.com`, password: v4()});
++        const otherUser: User = await userFixture.insertUser({role: UserRole.AUTHOR, email: `${v4()}@email.com`, password: v4()});
++        const auth: {accessToken: string} = await AuthFixture.loginUser({id: executor.getId()});
++        accessToken = auth.accessToken;
++
++        const postRepository: PostRepositoryPort = testServer.testingModule.get(PostDITokens.PostRepository);
++        const idPrefix: string = v4().slice(0, 24);
++        const posts: Post[] = [];
++
++        for (let index: number = 0; index < 25; index++) {
++          const post: Post = await Post.new({
++            id         : `${idPrefix}${index.toString(16).padStart(12, '0')}`,
++            owner      : PostFixture.userToPostOwner(executor),
++            title      : v4(),
++            content    : v4(),
++            status     : index % 2 === 0 ? PostStatus.DRAFT : PostStatus.PUBLISHED,
++            createdAt  : new Date(Date.UTC(2020, 0, 1) + Math.min(index, 21) * 1000),
++            publishedAt: index % 2 === 0 ? undefined : new Date(Date.UTC(2020, 0, 2)),
++          });
++          await postRepository.addPost(post);
++          posts.push(post);
++        }
++        orderedPosts = posts.reverse();
++
++        for (const status of [PostStatus.DRAFT, PostStatus.PUBLISHED]) {
++          const otherUserPost: Post = await Post.new({
++            owner    : PostFixture.userToPostOwner(otherUser),
++            title    : v4(),
++            status   : status,
++            createdAt: new Date(Date.UTC(2020, 0, 3)),
++          });
++          const removedPost: Post = await Post.new({
++            owner    : PostFixture.userToPostOwner(executor),
++            title    : v4(),
++            status   : status,
++            createdAt: new Date(Date.UTC(2020, 0, 4)),
++            removedAt: new Date(Date.UTC(2020, 0, 5)),
++          });
++          await postRepository.addPost(otherUserPost);
++          await postRepository.addPost(removedPost);
++        }
++      });
++
++      test.each([
++        {query: {}, start: 0, end: 20},
++        {query: {page: 2}, start: 20, end: 25},
++        {query: {limit: 2}, start: 0, end: 2},
++        {query: {page: 2, limit: 3}, start: 3, end: 6},
++        {query: {page: 6, limit: 5}, start: 25, end: 25},
++        {query: {page: 1, limit: 100}, start: 0, end: 25},
++      ])('When query is $query, expect the requested page of own nonremoved posts', async ({query, start, end}) => {
++        const response: supertest.Response = await supertest(testServer.serverApplication.getHttpServer())
++          .get('/posts/mine')
++          .query(query)
++          .set('x-api-token', accessToken)
++          .expect(HttpStatus.OK);
++
++        ResponseExpect.codeAndMessage(response.body, {code: Code.SUCCESS.code, message: Code.SUCCESS.message});
++        expect(response.body.timestamp).toEqual(expect.any(Number));
++        ResponseExpect.data({response: response.body}, orderedPosts.slice(start, end).map(post => buildExpectedPostDto(post, executor)));
++      });
++
++      test.each([PostStatus.DRAFT, PostStatus.PUBLISHED])('When status is %s, expect it filters before pagination', async (status: PostStatus) => {
++        const matchingPosts: Post[] = orderedPosts.filter(post => post.getStatus() === status);
++
++        for (const page of [1, 2, 4]) {
++          const response: supertest.Response = await supertest(testServer.serverApplication.getHttpServer())
++            .get('/posts/mine')
++            .query({status, page, limit: 5})
++            .set('x-api-token', accessToken)
++            .expect(HttpStatus.OK);
++
++          ResponseExpect.codeAndMessage(response.body, {code: Code.SUCCESS.code, message: Code.SUCCESS.message});
++          ResponseExpect.data({response: response.body}, matchingPosts.slice((page - 1) * 5, page * 5).map(post => buildExpectedPostDto(post, executor)));
++        }
++      });
++
++      test.each([PostStatus.DRAFT, PostStatus.PUBLISHED])('When only status %s is passed, expect default pagination', async (status: PostStatus) => {
++        const response: supertest.Response = await supertest(testServer.serverApplication.getHttpServer())
++          .get('/posts/mine')
++          .query({status})
++          .set('x-api-token', accessToken)
++          .expect(HttpStatus.OK);
++
++        ResponseExpect.codeAndMessage(response.body, {code: Code.SUCCESS.code, message: Code.SUCCESS.message});
++        ResponseExpect.data({response: response.body}, orderedPosts.filter(post => post.getStatus() === status).map(post => buildExpectedPostDto(post, executor)));
++      });
++
++      test.each([
++        'page=0', 'page=-1', 'page=1.5', 'page=abc', 'page=', 'page=NaN', 'page=Infinity', 'page=1&page=2',
++        'limit=0', 'limit=-1', 'limit=101', 'limit=1.5', 'limit=abc', 'limit=', 'limit=NaN', 'limit=Infinity', 'limit=1&limit=2',
++        'status=ARCHIVED', 'status=draft', 'status=', 'status=DRAFT&status=PUBLISHED',
++      ])('When query is invalid (%s), expect USE_CASE_PORT_VALIDATION_ERROR at HTTP 200', async (query: string) => {
++        const response: supertest.Response = await supertest(testServer.serverApplication.getHttpServer())
++          .get(`/posts/mine?${query}`)
++          .set('x-api-token', accessToken)
++          .expect(HttpStatus.OK);
++
++        ResponseExpect.codeAndMessage(response.body, {code: Code.USE_CASE_PORT_VALIDATION_ERROR.code, message: Code.USE_CASE_PORT_VALIDATION_ERROR.message});
++      });
++    });
+   
+     test('When admin requests own post list, expect it returns "ACCESS_DENIED_ERROR" response', async () => {
+       const executor: User = await userFixture.insertUser({role: UserRole.ADMIN, email: `${v4()}@email.com`, password: v4()});
+@@ -135,4 +245,4 @@ function buildExpectedPostDto(post: Post, owner: User): Record<string, unknown>
+     editedAt   : post?.getEditedAt()?.getTime() || null,
+     publishedAt: post?.getPublishedAt()?.getTime() || null,
+   };
+-}
+\ No newline at end of file
++}
+diff --git a/test/unit/core/service/post/usecase/GetPostListService.spec.ts b/test/unit/core/service/post/usecase/GetPostListService.spec.ts
+index f893331..8b637c6 100644
+--- a/test/unit/core/service/post/usecase/GetPostListService.spec.ts
++++ b/test/unit/core/service/post/usecase/GetPostListService.spec.ts
+@@ -1,3 +1,4 @@
++import { PostStatus } from '@core/common/enums/PostEnums';
+ import { UserRole } from '@core/common/enums/UserEnums';
+ import { PostDITokens } from '@core/domain/post/di/PostDITokens';
+ import { Post } from '@core/domain/post/entity/Post';
+@@ -33,6 +34,10 @@ describe('GetPostListService', () => {
+     getPostListService = module.get<GetPostListUseCase>(PostDITokens.GetPostListUseCase);
+     postRepository = module.get<PostRepositoryPort>(PostDITokens.PostRepository);
+   });
++
++  afterEach(() => {
++    jest.restoreAllMocks();
++  });
+   
+   describe('execute', () => {
+   
+@@ -49,6 +54,43 @@ describe('GetPostListService', () => {
+       expect(resultPostUseCaseDtos.length).toBe(1);
+       expect(resultPostUseCaseDtos[0]).toEqual(expectedPostUseCaseDto);
+     });
++
++    test('Expect owner and status filters and pagination to be passed to the repository', async () => {
++      const ownerId: string = v4();
++      jest.spyOn(postRepository, 'findPosts').mockResolvedValue([]);
++
++      const result: PostUseCaseDto[] = await getPostListService.execute({
++        executorId: ownerId,
++        ownerId,
++        status: PostStatus.DRAFT,
++        page: 3,
++        limit: 2,
++      });
++
++      expect(postRepository.findPosts).toHaveBeenCalledWith({ownerId, status: PostStatus.DRAFT}, {limit: 2, offset: 4});
++      expect(result).toEqual([]);
++    });
++
++    test.each([
++      {pagination: {page: 2}, expected: {limit: 20, offset: 20}},
++      {pagination: {limit: 5}, expected: {limit: 5, offset: 0}},
++      {pagination: {page: 1, limit: 100}, expected: {limit: 100, offset: 0}},
++    ])('Expect pagination defaults for $pagination', async ({pagination, expected}) => {
++      const ownerId: string = v4();
++      jest.spyOn(postRepository, 'findPosts').mockResolvedValue([]);
++
++      await getPostListService.execute({executorId: ownerId, ownerId, ...pagination});
++
++      expect(postRepository.findPosts).toHaveBeenCalledWith({ownerId, status: undefined}, expected);
++    });
++
++    test('Expect the public list to remain unpaginated and filtered by published status', async () => {
++      jest.spyOn(postRepository, 'findPosts').mockResolvedValue([]);
++
++      await getPostListService.execute({executorId: v4(), status: PostStatus.PUBLISHED});
++
++      expect(postRepository.findPosts).toHaveBeenCalledWith({ownerId: undefined, status: PostStatus.PUBLISHED}, undefined);
++    });
+     
+   });
+   
+diff --git a/test/unit/infrastructure/adapter/persistence/typeorm/repository/post/TypeOrmPostRepositoryAdapter.spec.ts b/test/unit/infrastructure/adapter/persistence/typeorm/repository/post/TypeOrmPostRepositoryAdapter.spec.ts
+new file mode 100644
+index 0000000..1cf02b6
+--- /dev/null
++++ b/test/unit/infrastructure/adapter/persistence/typeorm/repository/post/TypeOrmPostRepositoryAdapter.spec.ts
+@@ -0,0 +1,87 @@
++import 'reflect-metadata';
++import { PostStatus } from '@core/common/enums/PostEnums';
++import { RepositoryFindOptions } from '@core/common/persistence/RepositoryOptions';
++import { TypeOrmMedia } from '@infrastructure/adapter/persistence/typeorm/entity/media/TypeOrmMedia';
++import { TypeOrmPost } from '@infrastructure/adapter/persistence/typeorm/entity/post/TypeOrmPost';
++import { TypeOrmUser } from '@infrastructure/adapter/persistence/typeorm/entity/user/TypeOrmUser';
++import { TypeOrmPostRepositoryAdapter } from '@infrastructure/adapter/persistence/typeorm/repository/post/TypeOrmPostRepositoryAdapter';
++import { Connection, SelectQueryBuilder } from 'typeorm';
++
++class QueryBuilderConnection extends Connection {
++
++  public prepareMetadata(): void {
++    this.buildMetadatas();
++  }
++
++}
++
++describe('TypeOrmPostRepositoryAdapter', () => {
++  let connection: QueryBuilderConnection;
++  let repository: TypeOrmPostRepositoryAdapter;
++  let query: SelectQueryBuilder<TypeOrmPost>;
++
++  beforeAll(() => {
++    connection = new QueryBuilderConnection({
++      type: 'postgres',
++      entities: [TypeOrmPost, TypeOrmUser, TypeOrmMedia]
++    });
++    connection.prepareMetadata();
++  });
++
++  beforeEach(() => {
++    repository = new TypeOrmPostRepositoryAdapter();
++    query = connection.createQueryBuilder(TypeOrmPost, 'post');
++    jest.spyOn(repository, 'createQueryBuilder').mockReturnValue(query);
++    jest.spyOn(query, 'getMany').mockResolvedValue([]);
++  });
++
++  describe('findPosts', () => {
++    test.each<{
++      description: string;
++      options: RepositoryFindOptions;
++      limit?: number;
++      offset?: number;
++    }>([
++      {description: 'limit and offset', options: {limit: 3, offset: 7}, limit: 3, offset: 7},
++      {description: 'limit alone', options: {limit: 3}, limit: 3},
++      {description: 'offset alone', options: {offset: 7}, offset: 7},
++      {description: 'zero limit and offset', options: {limit: 0, offset: 0}, limit: 0, offset: 0}
++    ])('applies $description with stable ordering to the filtered query', async ({options, limit, offset}) => {
++      await repository.findPosts({ownerId: 'owner-id', status: PostStatus.PUBLISHED}, options);
++
++      const [sql, parameters]: [string, unknown[]] = query.getQueryAndParameters();
++
++      expect(sql).toContain('WHERE "post"."ownerId" = $1 AND "post"."status" = $2 AND "post"."removedAt" IS NULL');
++      expect(parameters).toEqual(['owner-id', PostStatus.PUBLISHED]);
++      expect(sql).toContain('LEFT JOIN "user" "owner"');
++      expect(sql).toContain('LEFT JOIN "media" "image"');
++      expect(sql).toContain('ORDER BY "post"."createdAt" DESC, "post"."id" DESC');
++      expect(query.expressionMap.limit).toBe(limit);
++      expect(query.expressionMap.offset).toBe(offset);
++      if (limit) {
++        expect(sql).toContain(` LIMIT ${limit}`);
++      } else {
++        expect(sql).not.toContain(' LIMIT ');
++      }
++      if (offset) {
++        expect(sql).toContain(` OFFSET ${offset}`);
++      } else {
++        expect(sql).not.toContain(' OFFSET ');
++      }
++      expect(query.getMany).toHaveBeenCalledTimes(1);
++    });
++
++    test('preserves the unpaginated list without a limit, offset or ordering', async () => {
++      await repository.findPosts({});
++      const [sql, parameters]: [string, unknown[]] = query.getQueryAndParameters();
++
++      expect(sql).toContain('WHERE "post"."removedAt" IS NULL');
++      expect(parameters).toEqual([]);
++      expect(sql).not.toContain(' LIMIT ');
++      expect(sql).not.toContain(' OFFSET ');
++      expect(sql).not.toContain(' ORDER BY ');
++      expect(query.expressionMap.limit).toBeUndefined();
++      expect(query.expressionMap.offset).toBeUndefined();
++    });
++  });
++});
+diff --git a/test/unit/infrastructure/adapter/usecase/post/GetPostListAdapter.spec.ts b/test/unit/infrastructure/adapter/usecase/post/GetPostListAdapter.spec.ts
+new file mode 100644
+index 0000000..a701b23
+--- /dev/null
++++ b/test/unit/infrastructure/adapter/usecase/post/GetPostListAdapter.spec.ts
+@@ -0,0 +1,65 @@
++import { Code } from '@core/common/code/Code';
++import { PostStatus } from '@core/common/enums/PostEnums';
++import { GetPostListPort } from '@core/domain/post/port/usecase/GetPostListPort';
++import { GetPostListAdapter } from '@infrastructure/adapter/usecase/post/GetPostListAdapter';
++import { v4 } from 'uuid';
++
++describe('GetPostListAdapter', () => {
++  test('Expect decimal query strings to become validated pagination numbers', async () => {
++    const payload: unknown = {executorId: v4(), page: '2', limit: '100', status: PostStatus.DRAFT};
++
++    const adapter: GetPostListAdapter = await GetPostListAdapter.new(payload as GetPostListPort);
++
++    expect(adapter.page).toBe(2);
++    expect(adapter.limit).toBe(100);
++    expect(adapter.status).toBe(PostStatus.DRAFT);
++  });
++
++  test('Expect omitted pagination and status to stay omitted for the public list', async () => {
++    const adapter: GetPostListAdapter = await GetPostListAdapter.new({executorId: v4()});
++
++    expect(adapter.page).toBeUndefined();
++    expect(adapter.limit).toBeUndefined();
++    expect(adapter.status).toBeUndefined();
++  });
++
++  test.each([
++    {page: '0'},
++    {page: '-1'},
++    {page: '1.5'},
++    {page: 'abc'},
++    {page: ''},
++    {page: ' '},
++    {page: '1e2'},
++    {page: ['1', '2']},
++    {page: {value: '1'}},
++    {limit: '0'},
++    {limit: '-1'},
++    {limit: '101'},
++    {limit: '1.5'},
++    {limit: 'abc'},
++    {limit: ''},
++    {limit: ' '},
++    {limit: '0x10'},
++    {limit: ['1', '2']},
++    {limit: {value: '1'}},
++    {status: ''},
++    {status: 'draft'},
++    {status: 'REMOVED'},
++    {status: ['DRAFT', 'PUBLISHED']},
++    {status: {value: 'DRAFT'}},
++  ])('Expect invalid query $#: %j to use the project validation error', async query => {
++    const payload: unknown = {executorId: v4(), ...query};
++
++    await expect(GetPostListAdapter.new(payload as GetPostListPort)).rejects.toMatchObject({
++      code: Code.USE_CASE_PORT_VALIDATION_ERROR.code,
++      data: {errors: expect.arrayContaining([expect.objectContaining({property: Object.keys(query)[0]})])},
++    });
++  });
++
++  test.each([PostStatus.DRAFT, PostStatus.PUBLISHED])('Expect status %s to be accepted', async status => {
++    const adapter: GetPostListAdapter = await GetPostListAdapter.new({executorId: v4(), page: 1, limit: 1, status});
++
++    expect(adapter.status).toBe(status);
++  });
++});
