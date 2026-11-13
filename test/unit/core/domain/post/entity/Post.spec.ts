@@ -158,5 +158,60 @@ describe('Post', () => {
     });
     
   });
+
+  describe('restore', () => {
+
+    test.each([PostStatus.DRAFT, PostStatus.PUBLISHED])('Expect it restores a removed %s post without changing any other field and is idempotent', async (status) => {
+      const post: Post = await Post.new({
+        id: v4(),
+        owner: await PostOwner.new(v4(), 'Post owner', UserRole.AUTHOR),
+        title: 'Post title',
+        image: await PostImage.new(v4(), '/relative/post-image.png'),
+        content: 'Post content',
+        status,
+        createdAt: new Date('2026-01-01T00:00:00.000Z'),
+        editedAt: new Date('2026-01-02T00:00:00.000Z'),
+        publishedAt: status === PostStatus.PUBLISHED ? new Date('2026-01-03T00:00:00.000Z') : undefined,
+        removedAt: new Date('2026-01-04T00:00:00.000Z'),
+      });
+      const originalState: Record<string, unknown> = getPostState(post);
+
+      await expect(post.restore()).resolves.toBeUndefined();
+
+      expect(getPostState(post)).toEqual({...originalState, removedAt: null});
+
+      await expect(post.restore()).resolves.toBeUndefined();
+
+      expect(getPostState(post)).toEqual({...originalState, removedAt: null});
+    });
+
+    test('When post is already active, expect restoring it leaves every field unchanged', async () => {
+      const post: Post = await Post.new({
+        owner: await PostOwner.new(v4(), 'Post owner', UserRole.AUTHOR),
+        title: 'Post title',
+      });
+      const originalState: Record<string, unknown> = getPostState(post);
+
+      await expect(post.restore()).resolves.toBeUndefined();
+
+      expect(getPostState(post)).toEqual(originalState);
+    });
+
+    function getPostState(post: Post): Record<string, unknown> {
+      return {
+        id: post.getId(),
+        owner: {...post.getOwner()},
+        title: post.getTitle(),
+        image: post.getImage() ? {...post.getImage()} : null,
+        content: post.getContent(),
+        status: post.getStatus(),
+        createdAt: post.getCreatedAt().getTime(),
+        editedAt: post.getEditedAt()?.getTime() ?? null,
+        publishedAt: post.getPublishedAt()?.getTime() ?? null,
+        removedAt: post.getRemovedAt()?.getTime() ?? null,
+      };
+    }
+
+  });
   
 });
