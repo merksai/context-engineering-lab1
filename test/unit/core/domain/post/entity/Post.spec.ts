@@ -158,5 +158,52 @@ describe('Post', () => {
     });
     
   });
+
+  describe('restore', () => {
+
+    test.each([PostStatus.DRAFT, PostStatus.PUBLISHED])('Expect it restores a removed %s post without changing other data', async status => {
+      const payload: CreatePostEntityPayload = {
+        id         : v4(),
+        owner      : await PostOwner.new(v4(), v4(), UserRole.AUTHOR),
+        title      : 'Post title',
+        content    : 'Post content',
+        image      : await PostImage.new(v4(), '/relative/path'),
+        status     : status,
+        createdAt  : new Date(Date.now() - 4000),
+        editedAt   : new Date(Date.now() - 3000),
+        publishedAt: status === PostStatus.PUBLISHED ? new Date(Date.now() - 2000) : undefined,
+        removedAt  : new Date(Date.now() - 1000),
+      };
+      const post: Post = await Post.new(payload);
+      const expectedPost: Post = await Post.new({...payload, removedAt: undefined});
+
+      await post.restore();
+
+      expect(post.getRemovedAt()).toBeNull();
+      expect(post).toEqual(expectedPost);
+
+      await post.restore();
+
+      expect(post).toEqual(expectedPost);
+    });
+
+    test('Expect restoring an active post preserves all data', async () => {
+      const post: Post = await Post.new({
+        owner: await PostOwner.new(v4(), v4(), UserRole.AUTHOR),
+        title: 'Post title',
+      });
+      const expectedPost: Post = await Post.new({
+        id       : post.getId(),
+        owner    : post.getOwner(),
+        title    : post.getTitle(),
+        createdAt: post.getCreatedAt(),
+      });
+
+      await post.restore();
+
+      expect(post).toEqual(expectedPost);
+    });
+
+  });
   
 });
