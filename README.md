@@ -1,3 +1,6 @@
+> Материалы лабораторной: [REPORT.md](REPORT.md), [условия и результаты](lab/README.md), [AGENTS.md](AGENTS.md), [skill](.agents/skills/implement-api-use-case/SKILL.md).
+> В main принята проверенная реализация восстановления постов. Вторая задача сохранена отдельно в ветке generalization-1.
+
 # Typescript Clean Architecture
 
 It is my attempt to create Clean Architecture based application in Typescript.
