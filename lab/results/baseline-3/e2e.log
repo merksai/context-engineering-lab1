@@ -1,0 +1,257 @@
+
+> typescript-clean-architecture@1.0.0 test
+> jest --config jest.json --runInBand test/e2e
+
+PASS test/e2e/tests/post/PostGet.spec.ts (5.204 s)
+  Post.Get
+    GET /posts/{postId}
+      ✓ When author requests own draft post, expect it returns post (149 ms)
+      ✓ When author requests own published post, expect it returns post (109 ms)
+      ✓ When author requests other people's published post, expect it returns post (210 ms)
+      ✓ When admin requests other people's published post, expect it returns post (209 ms)
+      ✓ When guest requests other people's published post, expect it returns post (209 ms)
+      ✓ When author requests other people's draft post, expect it returns "ACCESS_DENIED_ERROR" response (212 ms)
+      ✓ When admin requests other people's draft post, expect it returns "ACCESS_DENIED_ERROR" response (208 ms)
+      ✓ When guest requests other people's draft post, expect it returns "ACCESS_DENIED_ERROR" response (207 ms)
+      ✓ When access token is not passed, expect it returns "UNAUTHORIZED_ERROR" response (105 ms)
+      ✓ When access token is not valid, expect it returns "UNAUTHORIZED_ERROR" response (105 ms)
+      ✓ When user requests not existing post, expect it returns "ENTITY_NOT_FOUND_ERROR" response (106 ms)
+      ✓ When request id is not valid, expect it returns "USE_CASE_PORT_VALIDATION_ERROR" response (105 ms)
+
+FAIL test/e2e/tests/post/PostRestore.spec.ts
+  Post.Restore
+    POST /posts/{postId}/restore
+      ✕ When author restores a removed DRAFT post, expect its data and visibility to be restored (160 ms)
+      ✕ When author restores a removed PUBLISHED post, expect its data and visibility to be restored (134 ms)
+      ✓ When author restores an active DRAFT post, expect success without writing or changing data (109 ms)
+      ✓ When author restores an active PUBLISHED post, expect success without writing or changing data (107 ms)
+      ✓ When ADMIN restores a post, expect an "ACCESS_DENIED_ERROR" response (106 ms)
+      ✓ When GUEST restores a post, expect an "ACCESS_DENIED_ERROR" response (105 ms)
+      ✓ When author restores another author's post (removed: false), expect an "ACCESS_DENIED_ERROR" response (211 ms)
+      ✓ When author restores another author's post (removed: true), expect an "ACCESS_DENIED_ERROR" response (209 ms)
+      ✓ When access token is not passed, expect an "UNAUTHORIZED_ERROR" response (105 ms)
+      ✓ When access token is not valid, expect an "UNAUTHORIZED_ERROR" response (104 ms)
+      ✓ When author restores a nonexistent post, expect an "ENTITY_NOT_FOUND_ERROR" response (106 ms)
+      ✓ When post id is invalid, expect a "USE_CASE_PORT_VALIDATION_ERROR" response (104 ms)
+
+  ● Post.Restore › POST /posts/{postId}/restore › When author restores a removed DRAFT post, expect its data and visibility to be restored
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+    @@ -3,13 +3,13 @@
+        "createdAt": 1794585046007,
+        "editedAt": 1794585048007,
+        "id": "5c7148d8-7cbf-4998-8cfc-311852fe2c9b",
+        "image": Object {
+          "id": "61878d26-450b-4c64-935a-1424d61ab013",
+    -     "url": "images/76187b8e-8c01-4061-9ca0-c494dafba82f.png",
+    +     "url": "http://localhost:9001/images/76187b8e-8c01-4061-9ca0-c494dafba82f.png",
+        },
+    -   "owner": PostOwner {
+    +   "owner": Object {
+          "id": "e328e681-32d4-433e-b32e-db46320a2c5c",
+          "name": "AUTHOR_e328e681-32d4-433e-b32e-db46320a2c5c LastName",
+          "role": "AUTHOR",
+        },
+        "publishedAt": null,
+
+      20 |       : toFilterObject(options.response.data);
+      21 |     
+    > 22 |     expect(filteredData).toEqual(expected);
+         |                          ^
+      23 |   }
+      24 |   
+      25 | }
+
+      at Function.data (test/e2e/expect/ResponseExpect.ts:22:26)
+      at test/e2e/tests/post/PostRestore.spec.ts:77:24
+
+  ● Post.Restore › POST /posts/{postId}/restore › When author restores a removed PUBLISHED post, expect its data and visibility to be restored
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+    @@ -3,13 +3,13 @@
+        "createdAt": 1794585046159,
+        "editedAt": 1794585048159,
+        "id": "a3e91039-bf30-4e16-b5b8-b21b4e3ab468",
+        "image": Object {
+          "id": "2554d5bc-eeeb-4490-8ca1-d6bd81245b09",
+    -     "url": "images/306840be-6e42-4330-b8cf-38acaec1100b.png",
+    +     "url": "http://localhost:9001/images/306840be-6e42-4330-b8cf-38acaec1100b.png",
+        },
+    -   "owner": PostOwner {
+    +   "owner": Object {
+          "id": "6b2ceb2d-0ad2-4ba0-a9ca-b573c56ac260",
+          "name": "AUTHOR_6b2ceb2d-0ad2-4ba0-a9ca-b573c56ac260 LastName",
+          "role": "AUTHOR",
+        },
+        "publishedAt": 1794585049159,
+
+      20 |       : toFilterObject(options.response.data);
+      21 |     
+    > 22 |     expect(filteredData).toEqual(expected);
+         |                          ^
+      23 |   }
+      24 |   
+      25 | }
+
+      at Function.data (test/e2e/expect/ResponseExpect.ts:22:26)
+      at test/e2e/tests/post/PostRestore.spec.ts:77:24
+
+PASS test/e2e/tests/post/PostEdit.spec.ts
+  Post.Edit
+    PUT /posts/{postId}
+      ✓ When author edits post, expect it returns edited post and attaches image (134 ms)
+      ✓ When author edits post, expect it returns edited post and attaches another image  (110 ms)
+      ✓ When author edits post, expect it returns edited post and reset image  (113 ms)
+      ✓ When admin edits post, expect it returns "ACCESS_DENIED_ERROR" response (105 ms)
+      ✓ When guest edits post, expect it returns "ACCESS_DENIED_ERROR" response (104 ms)
+      ✓ When access token is not passed, expect it returns "UNAUTHORIZED_ERROR" response (105 ms)
+      ✓ When access token is not valid, expect it returns "UNAUTHORIZED_ERROR" response (103 ms)
+      ✓ When request data is not valid, expect it returns "USE_CASE_PORT_VALIDATION_ERROR" response (106 ms)
+      ✓ When request data is empty, expect it does not edit post  (109 ms)
+      ✓ When user attaches not existing image, expect it returns "ENTITY_NOT_FOUND_ERROR" response (106 ms)
+
+PASS test/e2e/tests/media/MediaGet.spec.ts
+  Media.Get
+    GET /medias/{mediaId}
+      ✓ When admin requests own media, expect it returns media (119 ms)
+      ✓ When author requests own media, expect it returns media (106 ms)
+      ✓ When guest requests media, expect it returns "ACCESS_DENIED_ERROR" response (105 ms)
+      ✓ When author requests other people's media, expect it returns "ACCESS_DENIED_ERROR" response (110 ms)
+      ✓ When admin requests other people's media, expect it returns "ACCESS_DENIED_ERROR" response (106 ms)
+      ✓ When gust requests other people's media, expect it returns "ACCESS_DENIED_ERROR" response (104 ms)
+      ✓ When access token is not passed, expect it returns "UNAUTHORIZED_ERROR" response (3 ms)
+      ✓ When access token is not valid, expect it returns "UNAUTHORIZED_ERROR" response (2 ms)
+      ✓ When user requests not existing media, expect it returns "ENTITY_NOT_FOUND_ERROR" response (105 ms)
+      ✓ When request id is not valid, expect it returns "USE_CASE_PORT_VALIDATION_ERROR" response (104 ms)
+
+PASS test/e2e/tests/media/MediaRemove.spec.ts
+  Media.Remove
+    DELETE /medias/{mediaId}
+      ✓ When admin removes media, expect it removes media (126 ms)
+      ✓ When author removes media, expect it removes media (110 ms)
+      ✓ When guest removes media, expect it returns "ACCESS_DENIED_ERROR" response (104 ms)
+      ✓ When user removes media, expect it reset post-image in all relative posts (120 ms)
+      ✓ When user removes other people's media, expect it returns "ACCESS_DENIED_ERROR" response (105 ms)
+      ✓ When access token is not passed, expect it returns "UNAUTHORIZED_ERROR" response (3 ms)
+      ✓ When access token is not valid, expect it returns "UNAUTHORIZED_ERROR" response (2 ms)
+      ✓ When user removes not existing media, expect it returns "ENTITY_NOT_FOUND_ERROR" response (105 ms)
+      ✓ When request id is not valid, expect it returns "USE_CASE_PORT_VALIDATION_ERROR" response (104 ms)
+
+PASS test/e2e/tests/post/PostRemove.spec.ts
+  Post.Remove
+    DELETE /posts/{postId}
+      ✓ When author removes post, expect it removes post (173 ms)
+      ✓ When admin removes post, expect it returns "ACCESS_DENIED_ERROR" response (105 ms)
+      ✓ When guest removes post, expect it returns "ACCESS_DENIED_ERROR" response (104 ms)
+      ✓ When user removes other people's post, expect it returns "ACCESS_DENIED_ERROR" response (211 ms)
+      ✓ When access token is not passed, expect it returns "UNAUTHORIZED_ERROR" response (104 ms)
+      ✓ When access token is not valid, expect it returns "UNAUTHORIZED_ERROR" response (107 ms)
+      ✓ When user removes not existing post, expect it returns "ENTITY_NOT_FOUND_ERROR" response (123 ms)
+      ✓ When request id is not valid, expect it returns "USE_CASE_PORT_VALIDATION_ERROR" response (106 ms)
+
+PASS test/e2e/tests/post/PostCreate.spec.ts
+  Post.Create
+    POST /posts
+      ✓ When author creates post, expect it returns new post with image (133 ms)
+      ✓ When author creates post, expect it returns new post without image (109 ms)
+      ✓ When admin creates post, expect it returns "ACCESS_DENIED_ERROR" response (111 ms)
+      ✓ When guest creates post, expect it returns "ACCESS_DENIED_ERROR" response (105 ms)
+      ✓ When access token is not passed, expect it returns "UNAUTHORIZED_ERROR" response (3 ms)
+      ✓ When access token is not valid, expect it returns "UNAUTHORIZED_ERROR" response (2 ms)
+      ✓ When request data is not valid, expect it returns "USE_CASE_PORT_VALIDATION_ERROR" response (105 ms)
+      ✓ When user attaches not existing image, expect it returns "ENTITY_NOT_FOUND_ERROR" response (106 ms)
+
+PASS test/e2e/tests/media/MediaEdit.spec.ts
+  Media.Edit
+    PUT /medias/{mediaId}
+      ✓ When admin edits media, expect it returns edited media (123 ms)
+      ✓ When author edits media, expect it returns edited media (107 ms)
+      ✓ When guest edits media, expect it returns "ACCESS_DENIED_ERROR" response (104 ms)
+      ✓ When user edits other people's media, expect it returns "ACCESS_DENIED_ERROR" response (105 ms)
+      ✓ When access token is not passed, expect it returns "UNAUTHORIZED_ERROR" response (3 ms)
+      ✓ When access token is not valid, expect it returns "UNAUTHORIZED_ERROR" response (2 ms)
+      ✓ When user edits not existing media, expect it returns "ENTITY_NOT_FOUND_ERROR" response (110 ms)
+      ✓ When request data is not valid, expect it returns "USE_CASE_PORT_VALIDATION_ERROR" response (105 ms)
+
+PASS test/e2e/tests/post/PostPublish.spec.ts
+  Post.Publish
+    POST /posts/{postId}/publish
+      ✓ When author publishes post, expect it returns published post and attaches image (128 ms)
+      ✓ When admin publishes post, expect it returns "ACCESS_DENIED_ERROR" response (105 ms)
+      ✓ When guest publishes post, expect it returns "ACCESS_DENIED_ERROR" response (104 ms)
+      ✓ When access token is not passed, expect it returns "UNAUTHORIZED_ERROR" response (104 ms)
+      ✓ When access token is not valid, expect it returns "UNAUTHORIZED_ERROR" response (105 ms)
+      ✓ When request id is not valid, expect it returns "USE_CASE_PORT_VALIDATION_ERROR" response (104 ms)
+
+PASS test/e2e/tests/user/User.spec.ts
+  User
+    POST /users/account
+      ✓ Expect it creates guest account (118 ms)
+      ✓ Expect it creates author account (104 ms)
+      ✓ When user already exists, expect it returns "ENTITY_ALREADY_EXISTS_ERROR" response (104 ms)
+      ✓ When body is not valid, expect it returns "USE_CASE_PORT_VALIDATION_ERROR" response (2 ms)
+    GET /users/me
+      ✓ Expect it returns guest account (105 ms)
+      ✓ Expect it returns author account (107 ms)
+      ✓ Expect it returns admin account (104 ms)
+      ✓ When access token is not passed, expect it returns "UNAUTHORIZED_ERROR" response (7 ms)
+      ✓ When access token is not valid, expect it returns "UNAUTHORIZED_ERROR" response (4 ms)
+
+PASS test/e2e/tests/media/MediaCreate.spec.ts
+  Media.Create
+    POST /medias
+      ✓ When admin creates media, expect it returns new media (142 ms)
+      ✓ When author creates media, expect it returns new media (113 ms)
+      ✓ When guest creates media, expect it returns "ACCESS_DENIED_ERROR" response (105 ms)
+      ✓ When access token is not passed, expect it returns "UNAUTHORIZED_ERROR" response (3 ms)
+      ✓ When access token is not valid, expect it returns "UNAUTHORIZED_ERROR" response (1 ms)
+      ✓ When request data is not valid, expect it returns "USE_CASE_PORT_VALIDATION_ERROR" response (107 ms)
+
+PASS test/e2e/tests/post/PostGetMineList.spec.ts
+  Post.GetMineList
+    GET /posts/mine
+      ✓ When author requests own post list, expect it returns all author's posts (223 ms)
+      ✓ When admin requests own post list, expect it returns "ACCESS_DENIED_ERROR" response (105 ms)
+      ✓ When guest requests own post list, expect it returns "ACCESS_DENIED_ERROR" response (105 ms)
+      ✓ When access token is not passed, expect it returns "UNAUTHORIZED_ERROR" response (3 ms)
+      ✓ When access token is not valid, expect it returns "UNAUTHORIZED_ERROR" response (1 ms)
+
+PASS test/e2e/tests/post/PostGetCommonList.spec.ts
+  Post.GetCommonList
+    GET /posts
+      ✓ When author requests common post list, expect it returns list with only published posts (231 ms)
+      ✓ When admin requests common post list, expect it returns list with only published posts (219 ms)
+      ✓ When guest requests common post list, expect it returns list with only published posts (217 ms)
+      ✓ When access token is not passed, expect it returns "UNAUTHORIZED_ERROR" response (3 ms)
+      ✓ When access token is not valid, expect it returns "UNAUTHORIZED_ERROR" response (2 ms)
+
+PASS test/e2e/tests/media/MediaGetList.spec.ts
+  Media.GetList
+    GET /medias
+      ✓ When admin requests media, expect it returns media list response (118 ms)
+      ✓ When author requests media, expect it returns media list response (106 ms)
+      ✓ When guest requests media, expect it returns "ACCESS_DENIED_ERROR" response (105 ms)
+      ✓ When access token is not passed, expect it returns "UNAUTHORIZED_ERROR" response (3 ms)
+      ✓ When access token is not valid, expect it returns "UNAUTHORIZED_ERROR" response (1 ms)
+      ✓ When user requests not existing media, expect it returns empty array (104 ms)
+
+PASS test/e2e/tests/auth/Auth.spec.ts
+  Auth
+    POST /auth/login
+      ✓ When credentials are correct, expect user successfully log in (218 ms)
+      ✓ When email is not correct, expect it returns "WRONG_CREDENTIALS_ERROR" response (104 ms)
+      ✓ When password is not correct, expect it returns "WRONG_CREDENTIALS_ERROR" response (203 ms)
+
+Test Suites: 1 failed, 14 passed, 15 total
+Tests:       2 failed, 115 passed, 117 total
+Snapshots:   0 total
+Time:        20.429 s
+Ran all test suites matching /test\/e2e/i.

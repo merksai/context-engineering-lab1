@@ -1,0 +1,23 @@
+{
+  "reason": "Private network diagnostics removed; commands, source changes, status403 and test results retained.",
+  "files": [
+    {
+      "file": "session.jsonl",
+      "originalSha256": "97c00da6024eb0562e2fe1699cdf16fe8647fb4725e2d9b2cd09314b36609a2d",
+      "publishedSha256": "97c00da6024eb0562e2fe1699cdf16fe8647fb4725e2d9b2cd09314b36609a2d",
+      "redactions": {
+        "networkIp": 0,
+        "paginationCursor": 0
+      }
+    },
+    {
+      "file": "session.stderr.log",
+      "originalSha256": "8f888918b3a592e8641b7b1993c453ee9d8a1ae9a5d1657af37896ef8ee74523",
+      "publishedSha256": "0d9eeca22079cfaf2527b400450b34809cdd48aa06ab1a8a5677f157447a5733",
+      "redactions": {
+        "networkIp": 3,
+        "paginationCursor": 1
+      }
+    }
+  ]
+}

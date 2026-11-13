@@ -1,0 +1,118 @@
+{
+  "label": "baseline-3",
+  "baseCommit": "5c29c39e402c67105ca66ec4dd2a4cf84b285e39",
+  "contextCommit": null,
+  "model": "gpt-6.1-sol",
+  "reasoningEffort": "ultra",
+  "agentVersion": "codex-cli 0.164.0-alpha.11.1",
+  "webSearch": "disabled",
+  "apps": false,
+  "multiAgent": false,
+  "memories": false,
+  "shellNetworkAccess": false,
+  "startedAt": "2026-11-13T15:41:31.218238+00:00",
+  "command": [
+    "codex",
+    "--no-daemon",
+    "-a",
+    "never",
+    "exec",
+    "--ignore-user-config",
+    "--ephemeral",
+    "--json",
+    "-c",
+    "features.apps=false",
+    "-c",
+    "features.multi_agent=false",
+    "-c",
+    "features.memories=false",
+    "-m",
+    "gpt-6.1-sol",
+    "-c",
+    "model_reasoning_effort=\"ultra\"",
+    "-c",
+    "web_search=\"disabled\"",
+    "-c",
+    "sandbox_workspace_write.network_access=false",
+    "-c",
+    "sandbox_workspace_write.exclude_slash_tmp=true",
+    "-c",
+    "sandbox_workspace_write.exclude_tmpdir_env_var=true",
+    "-s",
+    "workspace-write",
+    "-C",
+    "/private/tmp/context-engineering-runs/baseline-3",
+    "-"
+  ],
+  "promptSha256": "be2e316a4a8c6f5c43b46f96722ac672293f423972dba3a0672859034890d7a4",
+  "checks": {
+    "diff-check": {
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "5c29c39e402c67105ca66ec4dd2a4cf84b285e39",
+        "HEAD"
+      ],
+      "exitCode": 0
+    },
+    "unit": {
+      "command": [
+        "npm",
+        "test",
+        "--",
+        "--runInBand",
+        "test/unit"
+      ],
+      "exitCode": 0
+    },
+    "lint": {
+      "command": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "exitCode": 0
+    },
+    "compile": {
+      "command": [
+        "./node_modules/.bin/tsc",
+        "--project",
+        "tsconfig.build.json",
+        "--skipLibCheck"
+      ],
+      "exitCode": 0
+    },
+    "e2e": {
+      "command": [
+        "npm",
+        "test",
+        "--",
+        "--runInBand",
+        "test/e2e"
+      ],
+      "exitCode": 1
+    },
+    "acceptance": {
+      "command": [
+        "npm",
+        "test",
+        "--",
+        "--runInBand",
+        "test/e2e/tests/post/PostRestoreAcceptance.spec.ts"
+      ],
+      "exitCode": 0,
+      "specSha256": "9b27fb278e227bc85b49d722e772c569599e8c200febb8c2e2595d0bf5647a90"
+    }
+  },
+  "nodeBinDirectory": "/private/tmp/context-lab-services/node-v18.20.8-darwin-arm64/bin",
+  "nodeOptions": "--dns-result-order=ipv4first",
+  "agentExitCode": 1,
+  "agentFinishedAt": "2026-11-13T15:50:27.295529+00:00",
+  "turnCompleted": false,
+  "sessionIds": [
+    "01a1d592-3506-7e12-bb95-073ba470af9d"
+  ],
+  "resultCommit": "1bd245ed2889f707f1d4d17f6c832dc928c0d637",
+  "finishedAt": "2026-11-13T15:51:09.467515+00:00"
+}
