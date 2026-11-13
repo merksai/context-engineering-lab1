@@ -34,5 +34,16 @@
   "multiAgent": false,
   "sandboxMode": "workspace-write",
   "approvalPolicy": "never",
-  "nodeOptions": "--dns-result-order=ipv4first"
+  "nodeOptions": "--dns-result-order=ipv4first",
+  "runtimeScope": "nodeVersion/npmVersion describe external evaluation; coding login shells may use system runtime",
+  "agentShellRuntimes": {
+    "nonLogin": {
+      "node": "18.20.8",
+      "npm": "10.8.2"
+    },
+    "login": {
+      "node": "25.3.0",
+      "npm": "11.7.0"
+    }
+  }
 }

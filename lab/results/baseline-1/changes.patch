@@ -1,0 +1,585 @@
+diff --git a/src/application/api/http-rest/controller/PostController.ts b/src/application/api/http-rest/controller/PostController.ts
+index 39dcbe6..d2c1355 100644
+--- a/src/application/api/http-rest/controller/PostController.ts
++++ b/src/application/api/http-rest/controller/PostController.ts
+@@ -1,6 +1,7 @@
+ import { HttpAuth } from '@application/api/http-rest/auth/decorator/HttpAuth';
+ import { HttpUser } from '@application/api/http-rest/auth/decorator/HttpUser';
+ import { HttpUserPayload } from '@application/api/http-rest/auth/type/HttpAuthTypes';
++import { HttpRestApiResponse } from '@application/api/http-rest/controller/documentation/common/HttpRestApiResponse';
+ import { HttpRestApiModelCreatePostBody } from '@application/api/http-rest/controller/documentation/post/HttpRestApiModelCreatePostBody';
+ import { HttpRestApiModelEditPostBody } from '@application/api/http-rest/controller/documentation/post/HttpRestApiModelEditPostBody';
+ import { HttpRestApiModelGetPostListQuery } from '@application/api/http-rest/controller/documentation/post/HttpRestApiModelGetPostListQuery';
+@@ -17,12 +18,14 @@ import { GetPostListUseCase } from '@core/domain/post/usecase/GetPostListUseCase
+ import { GetPostUseCase } from '@core/domain/post/usecase/GetPostUseCase';
+ import { PublishPostUseCase } from '@core/domain/post/usecase/PublishPostUseCase';
+ import { RemovePostUseCase } from '@core/domain/post/usecase/RemovePostUseCase';
++import { RestorePostUseCase } from '@core/domain/post/usecase/RestorePostUseCase';
+ import { CreatePostAdapter } from '@infrastructure/adapter/usecase/post/CreatePostAdapter';
+ import { EditPostAdapter } from '@infrastructure/adapter/usecase/post/EditPostAdapter';
+ import { GetPostAdapter } from '@infrastructure/adapter/usecase/post/GetPostAdapter';
+ import { GetPostListAdapter } from '@infrastructure/adapter/usecase/post/GetPostListAdapter';
+ import { PublishPostAdapter } from '@infrastructure/adapter/usecase/post/PublishPostAdapter';
+ import { RemovePostAdapter } from '@infrastructure/adapter/usecase/post/RemovePostAdapter';
++import { RestorePostAdapter } from '@infrastructure/adapter/usecase/post/RestorePostAdapter';
+ import { FileStorageConfig } from '@infrastructure/config/FileStorageConfig';
+ import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Inject, Param, Post, Put, Query } from '@nestjs/common';
+ import { ApiBearerAuth, ApiBody, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+@@ -50,6 +53,9 @@ export class PostController {
+ 
+     @Inject(PostDITokens.RemovePostUseCase)
+     private readonly removePostUseCase: RemovePostUseCase,
++
++    @Inject(PostDITokens.RestorePostUseCase)
++    private readonly restorePostUseCase: RestorePostUseCase,
+   ) {}
+   
+   @Post()
+@@ -176,6 +182,18 @@ export class PostController {
+     return CoreApiResponse.success();
+   }
+   
++  @Post(':postId/restore')
++  @HttpAuth(UserRole.AUTHOR)
++  @HttpCode(HttpStatus.OK)
++  @ApiBearerAuth()
++  @ApiResponse({status: HttpStatus.OK, type: HttpRestApiResponse})
++  public async restorePost(@HttpUser() user: HttpUserPayload, @Param('postId') postId: string): Promise<CoreApiResponse<void>> {
++    const adapter: RestorePostAdapter = await RestorePostAdapter.new({executorId: user.id, postId: postId});
++    await this.restorePostUseCase.execute(adapter);
++
++    return CoreApiResponse.success();
++  }
++
+   private setFileStorageBasePath(posts: PostUseCaseDto[]): void {
+     posts.forEach((post: PostUseCaseDto) => {
+       if (post.image) {
+diff --git a/src/application/di/PostModule.ts b/src/application/di/PostModule.ts
+index 7815eaf..ab8bd2e 100644
+--- a/src/application/di/PostModule.ts
++++ b/src/application/di/PostModule.ts
+@@ -5,6 +5,7 @@ import { CreatePostUseCase } from '@core/domain/post/usecase/CreatePostUseCase';
+ import { EditPostUseCase } from '@core/domain/post/usecase/EditPostUseCase';
+ import { PublishPostUseCase } from '@core/domain/post/usecase/PublishPostUseCase';
+ import { RemovePostUseCase } from '@core/domain/post/usecase/RemovePostUseCase';
++import { RestorePostUseCase } from '@core/domain/post/usecase/RestorePostUseCase';
+ import { HandlePostImageRemovedEventService } from '@core/service/post/handler/HandlePostImageRemovedEventService';
+ import { CreatePostService } from '@core/service/post/usecase/CreatePostService';
+ import { EditPostService } from '@core/service/post/usecase/EditPostService';
+@@ -12,6 +13,7 @@ import { GetPostListService } from '@core/service/post/usecase/GetPostListServic
+ import { GetPostService } from '@core/service/post/usecase/GetPostService';
+ import { PublishPostService } from '@core/service/post/usecase/PublishPostService';
+ import { RemovePostService } from '@core/service/post/usecase/RemovePostService';
++import { RestorePostService } from '@core/service/post/usecase/RestorePostService';
+ import { TypeOrmPostRepositoryAdapter } from '@infrastructure/adapter/persistence/typeorm/repository/post/TypeOrmPostRepositoryAdapter';
+ import { NestWrapperPostImageRemovedEventHandler } from '@infrastructure/handler/post/NestWrapperPostImageRemovedEventHandler';
+ import { TransactionalUseCaseWrapper } from '@infrastructure/transaction/TransactionalUseCaseWrapper';
+@@ -69,6 +71,14 @@ const useCaseProviders: Provider[] = [
+     },
+     inject    : [PostDITokens.PostRepository]
+   },
++  {
++    provide   : PostDITokens.RestorePostUseCase,
++    useFactory: (postRepository) => {
++      const service: RestorePostUseCase = new RestorePostService(postRepository);
++      return new TransactionalUseCaseWrapper(service);
++    },
++    inject    : [PostDITokens.PostRepository]
++  },
+ ];
+ 
+ const handlerProviders: Provider[] = [
+diff --git a/src/core/domain/post/di/PostDITokens.ts b/src/core/domain/post/di/PostDITokens.ts
+index 224eaad..55dd964 100644
+--- a/src/core/domain/post/di/PostDITokens.ts
++++ b/src/core/domain/post/di/PostDITokens.ts
+@@ -8,6 +8,7 @@ export class PostDITokens {
+   public static readonly GetPostUseCase: unique symbol     = Symbol('GetPostUseCase');
+   public static readonly PublishPostUseCase: unique symbol = Symbol('PublishPostUseCase');
+   public static readonly RemovePostUseCase: unique symbol  = Symbol('RemovePostUseCase');
++  public static readonly RestorePostUseCase: unique symbol = Symbol('RestorePostUseCase');
+   
+   // Handlers
+   
+diff --git a/src/core/domain/post/entity/Post.ts b/src/core/domain/post/entity/Post.ts
+index 7713c22..6e6a0d9 100644
+--- a/src/core/domain/post/entity/Post.ts
++++ b/src/core/domain/post/entity/Post.ts
+@@ -129,6 +129,11 @@ export class Post extends Entity<string> implements RemovableEntity {
+     this.removedAt = new Date();
+     await this.validate();
+   }
++
++  public async restore(): Promise<void> {
++    this.removedAt = null;
++    await this.validate();
++  }
+   
+   public static async new(payload: CreatePostEntityPayload): Promise<Post> {
+     const post: Post = new Post(payload);
+diff --git a/src/core/domain/post/port/usecase/RestorePostPort.ts b/src/core/domain/post/port/usecase/RestorePostPort.ts
+new file mode 100644
+index 0000000..13381ac
+--- /dev/null
++++ b/src/core/domain/post/port/usecase/RestorePostPort.ts
+@@ -0,0 +1,4 @@
++export interface RestorePostPort {
++  executorId: string;
++  postId: string;
++}
+diff --git a/src/core/domain/post/usecase/RestorePostUseCase.ts b/src/core/domain/post/usecase/RestorePostUseCase.ts
+new file mode 100644
+index 0000000..49c2d0d
+--- /dev/null
++++ b/src/core/domain/post/usecase/RestorePostUseCase.ts
+@@ -0,0 +1,4 @@
++import { TransactionalUseCase } from '@core/common/usecase/TransactionalUseCase';
++import { RestorePostPort } from '@core/domain/post/port/usecase/RestorePostPort';
++
++export interface RestorePostUseCase extends TransactionalUseCase<RestorePostPort, void> {}
+diff --git a/src/core/service/post/usecase/RestorePostService.ts b/src/core/service/post/usecase/RestorePostService.ts
+new file mode 100644
+index 0000000..8cb3bb8
+--- /dev/null
++++ b/src/core/service/post/usecase/RestorePostService.ts
+@@ -0,0 +1,30 @@
++import { Code } from '@core/common/code/Code';
++import { Exception } from '@core/common/exception/Exception';
++import { CoreAssert } from '@core/common/util/assert/CoreAssert';
++import { Post } from '@core/domain/post/entity/Post';
++import { PostRepositoryPort } from '@core/domain/post/port/persistence/PostRepositoryPort';
++import { RestorePostPort } from '@core/domain/post/port/usecase/RestorePostPort';
++import { RestorePostUseCase } from '@core/domain/post/usecase/RestorePostUseCase';
++
++export class RestorePostService implements RestorePostUseCase {
++
++  constructor(
++    private readonly postRepository: PostRepositoryPort,
++  ) {}
++
++  public async execute(payload: RestorePostPort): Promise<void> {
++    const post: Post = CoreAssert.notEmpty(
++      await this.postRepository.findPost({id: payload.postId}, {includeRemoved: true}),
++      Exception.new({code: Code.ENTITY_NOT_FOUND_ERROR, overrideMessage: 'Post not found.'})
++    );
++
++    const hasAccess: boolean = payload.executorId === post.getOwner().getId();
++    CoreAssert.isTrue(hasAccess, Exception.new({code: Code.ACCESS_DENIED_ERROR}));
++
++    if (post.getRemovedAt()) {
++      await post.restore();
++      await this.postRepository.updatePost(post);
++    }
++  }
++
++}
+diff --git a/src/infrastructure/adapter/usecase/post/RestorePostAdapter.ts b/src/infrastructure/adapter/usecase/post/RestorePostAdapter.ts
+new file mode 100644
+index 0000000..1cf3225
+--- /dev/null
++++ b/src/infrastructure/adapter/usecase/post/RestorePostAdapter.ts
+@@ -0,0 +1,24 @@
++import { UseCaseValidatableAdapter } from '@core/common/adapter/usecase/UseCaseValidatableAdapter';
++import { RestorePostPort } from '@core/domain/post/port/usecase/RestorePostPort';
++import { Exclude, Expose, plainToClass } from 'class-transformer';
++import { IsUUID } from 'class-validator';
++
++@Exclude()
++export class RestorePostAdapter extends UseCaseValidatableAdapter implements RestorePostPort {
++
++  @Expose()
++  @IsUUID()
++  public executorId: string;
++
++  @Expose()
++  @IsUUID()
++  public postId: string;
++
++  public static async new(payload: RestorePostPort): Promise<RestorePostAdapter> {
++    const adapter: RestorePostAdapter = plainToClass(RestorePostAdapter, payload);
++    await adapter.validate();
++
++    return adapter;
++  }
++
++}
+diff --git a/test/e2e/tests/post/PostRestore.spec.ts b/test/e2e/tests/post/PostRestore.spec.ts
+new file mode 100644
+index 0000000..d1e5634
+--- /dev/null
++++ b/test/e2e/tests/post/PostRestore.spec.ts
+@@ -0,0 +1,178 @@
++import { Code } from '@core/common/code/Code';
++import { PostStatus } from '@core/common/enums/PostEnums';
++import { UserRole } from '@core/common/enums/UserEnums';
++import { PostDITokens } from '@core/domain/post/di/PostDITokens';
++import { Post } from '@core/domain/post/entity/Post';
++import { PostRepositoryPort } from '@core/domain/post/port/persistence/PostRepositoryPort';
++import { User } from '@core/domain/user/entity/User';
++import { RestorePostAdapter } from '@infrastructure/adapter/usecase/post/RestorePostAdapter';
++import { HttpStatus } from '@nestjs/common';
++import { TestServer } from '@test/.common/TestServer';
++import { AuthExpect } from '@test/e2e/expect/AuthExpect';
++import { ResponseExpect } from '@test/e2e/expect/ResponseExpect';
++import { AuthFixture } from '@test/e2e/fixture/AuthFixture';
++import { PostFixture } from '@test/e2e/fixture/PostFixture';
++import { UserFixture } from '@test/e2e/fixture/UserFixture';
++import * as supertest from 'supertest';
++import { v4 } from 'uuid';
++
++describe('Post.Restore', () => {
++  let testServer: TestServer;
++  let userFixture: UserFixture;
++  let postFixture: PostFixture;
++  let postRepository: PostRepositoryPort;
++  let request: supertest.SuperTest<supertest.Test>;
++  let executor: User;
++  let accessToken: string;
++
++  beforeAll(async () => {
++    testServer = await TestServer.new();
++    userFixture = UserFixture.new(testServer.testingModule);
++    postFixture = PostFixture.new(testServer.testingModule);
++    postRepository = testServer.testingModule.get(PostDITokens.PostRepository);
++    await testServer.serverApplication.init();
++    request = supertest(testServer.serverApplication.getHttpServer());
++  });
++
++  beforeEach(async () => {
++    executor = await userFixture.insertUser({role: UserRole.AUTHOR, email: `${v4()}@email.com`, password: v4()});
++    ({accessToken} = await AuthFixture.loginUser({id: executor.getId()}));
++  });
++
++  afterAll(async () => {
++    if (testServer) {
++      await testServer.serverApplication.close();
++    }
++  });
++
++  describe('POST /posts/{postId}/restore', () => {
++    test.each([PostStatus.DRAFT, PostStatus.PUBLISHED])('Expect the author to restore a deleted %s post with all data preserved', async status => {
++      const post: Post = await postFixture.insertPost({owner: executor, status, withImage: true});
++      const originalPost: Post | undefined = await postRepository.findPost({id: post.getId()});
++      const originalResponse: supertest.Response = await request.get(`/posts/${post.getId()}`)
++        .set('x-api-token', accessToken)
++        .expect(HttpStatus.OK);
++      ResponseExpect.codeAndMessage(originalResponse.body, Code.SUCCESS);
++
++      const removeResponse: supertest.Response = await request.delete(`/posts/${post.getId()}`)
++        .set('x-api-token', accessToken)
++        .expect(HttpStatus.OK);
++      ResponseExpect.codeAndMessage(removeResponse.body, Code.SUCCESS);
++
++      const removedResponse: supertest.Response = await request.get(`/posts/${post.getId()}`)
++        .set('x-api-token', accessToken)
++        .expect(HttpStatus.OK);
++      ResponseExpect.codeAndMessage(removedResponse.body, {code: Code.ENTITY_NOT_FOUND_ERROR.code, message: 'Post not found.'});
++      for (const path of ['/posts/mine', '/posts']) {
++        const response: supertest.Response = await request.get(path)
++          .set('x-api-token', accessToken)
++          .expect(HttpStatus.OK);
++        ResponseExpect.codeAndMessage(response.body, Code.SUCCESS);
++        expect(response.body.data).not.toEqual(expect.arrayContaining([expect.objectContaining({id: post.getId()})]));
++      }
++
++      const restoreResponse: supertest.Response = await request.post(`/posts/${post.getId()}/restore`)
++        .set('x-api-token', accessToken)
++        .expect(HttpStatus.OK);
++      ResponseExpect.codeAndMessage(restoreResponse.body, Code.SUCCESS);
++      ResponseExpect.data({response: restoreResponse.body}, null);
++
++      const restoredResponse: supertest.Response = await request.get(`/posts/${post.getId()}`)
++        .set('x-api-token', accessToken)
++        .expect(HttpStatus.OK);
++      ResponseExpect.codeAndMessage(restoredResponse.body, Code.SUCCESS);
++      ResponseExpect.data({response: restoredResponse.body}, originalResponse.body.data);
++      expect(await postRepository.findPost({id: post.getId()})).toEqual(originalPost);
++
++      const mineResponse: supertest.Response = await request.get('/posts/mine')
++        .set('x-api-token', accessToken)
++        .expect(HttpStatus.OK);
++      ResponseExpect.codeAndMessage(mineResponse.body, Code.SUCCESS);
++      expect(mineResponse.body.data).toContainEqual(originalResponse.body.data);
++
++      const commonResponse: supertest.Response = await request.get('/posts')
++        .set('x-api-token', accessToken)
++        .expect(HttpStatus.OK);
++      ResponseExpect.codeAndMessage(commonResponse.body, Code.SUCCESS);
++      if (status === PostStatus.PUBLISHED) {
++        expect(commonResponse.body.data).toContainEqual(originalResponse.body.data);
++      } else {
++        expect(commonResponse.body.data).not.toEqual(expect.arrayContaining([expect.objectContaining({id: post.getId()})]));
++      }
++
++      const repeatedResponse: supertest.Response = await request.post(`/posts/${post.getId()}/restore`)
++        .set('x-api-token', accessToken)
++        .expect(HttpStatus.OK);
++      ResponseExpect.codeAndMessage(repeatedResponse.body, Code.SUCCESS);
++      expect(await postRepository.findPost({id: post.getId()})).toEqual(originalPost);
++    });
++
++    test('Expect restoring an active post to succeed without changing data', async () => {
++      const post: Post = await postFixture.insertPost({owner: executor, status: PostStatus.PUBLISHED, withImage: true});
++      const originalPost: Post | undefined = await postRepository.findPost({id: post.getId()});
++
++      const response: supertest.Response = await request.post(`/posts/${post.getId()}/restore`)
++        .set('x-api-token', accessToken)
++        .expect(HttpStatus.OK);
++
++      ResponseExpect.codeAndMessage(response.body, Code.SUCCESS);
++      ResponseExpect.data({response: response.body}, null);
++      expect(await postRepository.findPost({id: post.getId()})).toEqual(originalPost);
++    });
++
++    test.each([false, true])('Expect restoring another author\'s post to be denied (removed: %s)', async removed => {
++      const owner: User = await userFixture.insertUser({role: UserRole.AUTHOR, email: `${v4()}@email.com`, password: v4()});
++      const post: Post = await postFixture.insertPost({owner});
++      if (removed) {
++        await postRepository.removePost(post);
++      }
++      const originalPost: Post | undefined = await postRepository.findPost({id: post.getId()}, {includeRemoved: true});
++
++      const response: supertest.Response = await request.post(`/posts/${post.getId()}/restore`)
++        .set('x-api-token', accessToken)
++        .expect(HttpStatus.OK);
++
++      ResponseExpect.codeAndMessage(response.body, Code.ACCESS_DENIED_ERROR);
++      ResponseExpect.data({response: response.body}, null);
++      expect(await postRepository.findPost({id: post.getId()}, {includeRemoved: true})).toEqual(originalPost);
++    });
++
++    test.each([UserRole.ADMIN, UserRole.GUEST])('Expect role %s to be denied restoration', async role => {
++      const user: User = await userFixture.insertUser({role, email: `${v4()}@email.com`, password: v4()});
++      const auth: {accessToken: string} = await AuthFixture.loginUser({id: user.getId()});
++      const post: Post = await postFixture.insertPost({owner: user});
++      await postRepository.removePost(post);
++
++      const response: supertest.Response = await request.post(`/posts/${post.getId()}/restore`)
++        .set('x-api-token', auth.accessToken)
++        .expect(HttpStatus.OK);
++
++      ResponseExpect.codeAndMessage(response.body, Code.ACCESS_DENIED_ERROR);
++      ResponseExpect.data({response: response.body}, null);
++      expect(await postRepository.findPost({id: post.getId()})).toBeUndefined();
++    });
++
++    test('Expect a missing post to return the existing not found error', async () => {
++      const response: supertest.Response = await request.post(`/posts/${v4()}/restore`)
++        .set('x-api-token', accessToken)
++        .expect(HttpStatus.OK);
++
++      ResponseExpect.codeAndMessage(response.body, {code: Code.ENTITY_NOT_FOUND_ERROR.code, message: 'Post not found.'});
++      ResponseExpect.data({response: response.body}, null);
++    });
++
++    test('Expect an invalid post id to return the existing validation error', async () => {
++      const response: supertest.Response = await request.post('/posts/not-uuid/restore')
++        .set('x-api-token', accessToken)
++        .expect(HttpStatus.OK);
++
++      ResponseExpect.codeAndMessage(response.body, Code.USE_CASE_PORT_VALIDATION_ERROR);
++      expect(response.body.data.context).toBe(RestorePostAdapter.name);
++      expect(response.body.data.errors.map((error: Record<string, unknown>) => error.property)).toEqual(['postId']);
++    });
++
++    test.each([undefined, 'invalid-token'])('Expect a missing or invalid access token (%s) to be rejected', async token => {
++      await AuthExpect.unauthorizedError({method: 'post', path: `/posts/${v4()}/restore`}, testServer, token);
++    });
++  });
++});
+diff --git a/test/unit/core/domain/post/entity/Post.spec.ts b/test/unit/core/domain/post/entity/Post.spec.ts
+index ffba755..1f57b6e 100644
+--- a/test/unit/core/domain/post/entity/Post.spec.ts
++++ b/test/unit/core/domain/post/entity/Post.spec.ts
+@@ -158,5 +158,52 @@ describe('Post', () => {
+     });
+     
+   });
++
++  describe('restore', () => {
++
++    test.each([PostStatus.DRAFT, PostStatus.PUBLISHED])('Expect it restores a removed %s post without changing other data', async status => {
++      const payload: CreatePostEntityPayload = {
++        id         : v4(),
++        owner      : await PostOwner.new(v4(), v4(), UserRole.AUTHOR),
++        title      : 'Post title',
++        content    : 'Post content',
++        image      : await PostImage.new(v4(), '/relative/path'),
++        status     : status,
++        createdAt  : new Date(Date.now() - 4000),
++        editedAt   : new Date(Date.now() - 3000),
++        publishedAt: status === PostStatus.PUBLISHED ? new Date(Date.now() - 2000) : undefined,
++        removedAt  : new Date(Date.now() - 1000),
++      };
++      const post: Post = await Post.new(payload);
++      const expectedPost: Post = await Post.new({...payload, removedAt: undefined});
++
++      await post.restore();
++
++      expect(post.getRemovedAt()).toBeNull();
++      expect(post).toEqual(expectedPost);
++
++      await post.restore();
++
++      expect(post).toEqual(expectedPost);
++    });
++
++    test('Expect restoring an active post preserves all data', async () => {
++      const post: Post = await Post.new({
++        owner: await PostOwner.new(v4(), v4(), UserRole.AUTHOR),
++        title: 'Post title',
++      });
++      const expectedPost: Post = await Post.new({
++        id       : post.getId(),
++        owner    : post.getOwner(),
++        title    : post.getTitle(),
++        createdAt: post.getCreatedAt(),
++      });
++
++      await post.restore();
++
++      expect(post).toEqual(expectedPost);
++    });
++
++  });
+   
+ });
+diff --git a/test/unit/core/service/post/usecase/RestorePostService.spec.ts b/test/unit/core/service/post/usecase/RestorePostService.spec.ts
+new file mode 100644
+index 0000000..cfcf1a7
+--- /dev/null
++++ b/test/unit/core/service/post/usecase/RestorePostService.spec.ts
+@@ -0,0 +1,94 @@
++import { Code } from '@core/common/code/Code';
++import { PostStatus } from '@core/common/enums/PostEnums';
++import { UserRole } from '@core/common/enums/UserEnums';
++import { Post } from '@core/domain/post/entity/Post';
++import { PostOwner } from '@core/domain/post/entity/PostOwner';
++import { PostRepositoryPort } from '@core/domain/post/port/persistence/PostRepositoryPort';
++import { PostUseCaseDto } from '@core/domain/post/usecase/dto/PostUseCaseDto';
++import { RestorePostUseCase } from '@core/domain/post/usecase/RestorePostUseCase';
++import { RestorePostService } from '@core/service/post/usecase/RestorePostService';
++import { TypeOrmPostRepositoryAdapter } from '@infrastructure/adapter/persistence/typeorm/repository/post/TypeOrmPostRepositoryAdapter';
++import { v4 } from 'uuid';
++
++describe('RestorePostService', () => {
++  let restorePostService: RestorePostUseCase;
++  let postRepository: PostRepositoryPort;
++
++  beforeEach(() => {
++    postRepository = new TypeOrmPostRepositoryAdapter();
++    restorePostService = new RestorePostService(postRepository);
++    jest.spyOn(postRepository, 'updatePost').mockResolvedValue(undefined);
++  });
++
++  test.each([PostStatus.DRAFT, PostStatus.PUBLISHED])('Expect it restores a removed %s post and preserves its data', async status => {
++    const post: Post = await createPost(status);
++    const originalData: PostUseCaseDto = PostUseCaseDto.newFromPost(post);
++    await post.remove();
++    jest.spyOn(postRepository, 'findPost').mockResolvedValue(post);
++
++    await restorePostService.execute({executorId: post.getOwner().getId(), postId: post.getId()});
++
++    expect(postRepository.findPost).toHaveBeenCalledWith({id: post.getId()}, {includeRemoved: true});
++    expect(postRepository.updatePost).toHaveBeenCalledTimes(1);
++    expect(postRepository.updatePost).toHaveBeenCalledWith(post);
++    expect(post.getRemovedAt()).toBeNull();
++    expect(PostUseCaseDto.newFromPost(post)).toEqual(originalData);
++
++    await restorePostService.execute({executorId: post.getOwner().getId(), postId: post.getId()});
++
++    expect(postRepository.updatePost).toHaveBeenCalledTimes(1);
++    expect(PostUseCaseDto.newFromPost(post)).toEqual(originalData);
++  });
++
++  test('Expect restoring an active post succeeds without writing or changing data', async () => {
++    const post: Post = await createPost(PostStatus.PUBLISHED);
++    const originalData: PostUseCaseDto = PostUseCaseDto.newFromPost(post);
++    jest.spyOn(postRepository, 'findPost').mockResolvedValue(post);
++
++    await expect(restorePostService.execute({executorId: post.getOwner().getId(), postId: post.getId()})).resolves.toBeUndefined();
++
++    expect(postRepository.updatePost).not.toHaveBeenCalled();
++    expect(post.getRemovedAt()).toBeNull();
++    expect(PostUseCaseDto.newFromPost(post)).toEqual(originalData);
++  });
++
++  test('Expect a missing post to raise the existing not found error', async () => {
++    jest.spyOn(postRepository, 'findPost').mockResolvedValue(undefined);
++
++    await expect(restorePostService.execute({executorId: v4(), postId: v4()})).rejects.toMatchObject({
++      code: Code.ENTITY_NOT_FOUND_ERROR.code,
++      message: 'Post not found.',
++    });
++
++    expect(postRepository.updatePost).not.toHaveBeenCalled();
++  });
++
++  test.each([false, true])('Expect restoring another author\'s post to be denied (removed: %s)', async removed => {
++    const post: Post = await createPost(PostStatus.PUBLISHED);
++    if (removed) {
++      await post.remove();
++    }
++    const removedAt: Date | null = post.getRemovedAt();
++    jest.spyOn(postRepository, 'findPost').mockResolvedValue(post);
++
++    await expect(restorePostService.execute({executorId: v4(), postId: post.getId()})).rejects.toMatchObject({
++      code: Code.ACCESS_DENIED_ERROR.code,
++      message: Code.ACCESS_DENIED_ERROR.message,
++    });
++
++    expect(postRepository.updatePost).not.toHaveBeenCalled();
++    expect(post.getRemovedAt()).toBe(removedAt);
++  });
++});
++
++async function createPost(status: PostStatus): Promise<Post> {
++  return Post.new({
++    owner      : await PostOwner.new(v4(), v4(), UserRole.AUTHOR),
++    title      : 'Post title',
++    content    : 'Post content',
++    status     : status,
++    createdAt  : new Date(Date.now() - 3000),
++    editedAt   : new Date(Date.now() - 2000),
++    publishedAt: status === PostStatus.PUBLISHED ? new Date(Date.now() - 1000) : undefined,
++  });
++}
+diff --git a/test/unit/infrastructure/adapter/usecase/post/RestorePostAdapter.spec.ts b/test/unit/infrastructure/adapter/usecase/post/RestorePostAdapter.spec.ts
+new file mode 100644
+index 0000000..dab83cd
+--- /dev/null
++++ b/test/unit/infrastructure/adapter/usecase/post/RestorePostAdapter.spec.ts
+@@ -0,0 +1,33 @@
++import { Code } from '@core/common/code/Code';
++import { RestorePostPort } from '@core/domain/post/port/usecase/RestorePostPort';
++import { RestorePostAdapter } from '@infrastructure/adapter/usecase/post/RestorePostAdapter';
++import { v4 } from 'uuid';
++
++describe('RestorePostAdapter', () => {
++  test('Expect valid identifiers to be accepted', async () => {
++    const payload: RestorePostPort = {executorId: v4(), postId: v4()};
++
++    await expect(RestorePostAdapter.new(payload)).resolves.toMatchObject(payload);
++  });
++
++  test.each(['not-uuid', ''])('Expect invalid post id "%s" to raise the existing validation error', async postId => {
++    await expect(RestorePostAdapter.new({executorId: v4(), postId})).rejects.toMatchObject({
++      code: Code.USE_CASE_PORT_VALIDATION_ERROR.code,
++      message: Code.USE_CASE_PORT_VALIDATION_ERROR.message,
++      data: {
++        context: RestorePostAdapter.name,
++        errors: [expect.objectContaining({property: 'postId'})],
++      },
++    });
++  });
++
++  test('Expect an invalid executor id to raise the existing validation error', async () => {
++    await expect(RestorePostAdapter.new({executorId: 'not-uuid', postId: v4()})).rejects.toMatchObject({
++      code: Code.USE_CASE_PORT_VALIDATION_ERROR.code,
++      data: {
++        context: RestorePostAdapter.name,
++        errors: [expect.objectContaining({property: 'executorId'})],
++      },
++    });
++  });
++});

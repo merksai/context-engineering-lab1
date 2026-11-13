@@ -1,0 +1,4 @@
+2026-11-13T12:04:20.903542Z ERROR codex_models_manager::manager: failed to refresh available models: request timed out
+2026-11-13T12:04:39.043456Z ERROR codex_core::tools::router: error=collab spawn failed: Fatal error: failed to load model context for thread 01a1d4cb-4d9d-7203-90c2-8cee9619cd69: invalid thread-store request: no rollout found for thread id 01a1d4cb-4d9d-7203-90c2-8cee9619cd69
+2026-11-13T12:05:17.238120Z ERROR codex_core::tools::router: error=collab spawn failed: Fatal error: failed to load model context for thread 01a1d4cb-4d9d-7203-90c2-8cee9619cd69: invalid thread-store request: no rollout found for thread id 01a1d4cb-4d9d-7203-90c2-8cee9619cd69
+2026-11-13T12:08:41.351658Z  WARN codex_sandboxing::violation: recorded sandbox violation: resource=filesystem backend=seatbelt reason=operation_not_permitted path=unknown

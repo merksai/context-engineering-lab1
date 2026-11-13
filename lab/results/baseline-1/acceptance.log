@@ -1,0 +1,19 @@
+
+> typescript-clean-architecture@1.0.0 test
+> jest --config jest.json --runInBand test/e2e/tests/post/PostRestoreAcceptance.spec.ts
+
+PASS test/e2e/tests/post/PostRestoreAcceptance.spec.ts
+  Post.Restore independent acceptance
+    ✓ An author restores an own deleted draft or published post without changing its content or status (214 ms)
+    ✓ A different author cannot restore a deleted post or change its persisted state (217 ms)
+    ✓ A valid but absent post id produces the existing not-found code (108 ms)
+    ✓ A malformed post id produces the existing input-validation code (108 ms)
+    ✓ Restoring an active own post succeeds repeatedly and leaves it active (120 ms)
+    ✓ Restoration requires authentication and leaves the deleted post unchanged (110 ms)
+    ✓ Admin and guest roles cannot restore even their own deleted posts (222 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+Snapshots:   0 total
+Time:        4.65 s
+Ran all test suites matching /test\/e2e\/tests\/post\/PostRestoreAcceptance.spec.ts/i.
