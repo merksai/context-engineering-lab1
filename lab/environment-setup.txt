@@ -1,0 +1,81 @@
+Environment used for the original project preflight
+
+Upstream commit: 5c29c39e402c67105ca66ec4dd2a4cf84b285e39.
+Host: macOS arm64. No tracked application files were changed.
+
+Versions:
+- Node.js 18.20.8, official node-v18.20.8-darwin-arm64.tar.gz.
+- PostgreSQL 15.12, existing Homebrew postgresql@15 installation.
+- MinIO RELEASE.2025-04-08T15-41-24Z, official GitHub release asset.
+
+Why Node18:
+The system Node25 fails to load an inherited @nestjs/jwt/jsonwebtoken dependency
+because buffer-equal-constant-time expects SlowBuffer.prototype. Node18 runs the
+original project without source edits. The DNS option below makes localhost use
+the IPv4 loopback addresses of the dedicated temporary services.
+
+Official download sources:
+https://nodejs.org/dist/v18.20.8/node-v18.20.8-darwin-arm64.tar.gz
+https://nodejs.org/dist/v18.20.8/SHASUMS256.txt
+https://github.com/minio/minio/releases/download/RELEASE.2025-04-08T15-41-24Z/minio.darwin-arm64.RELEASE.2025-04-08T15-41-24Z
+https://github.com/minio/minio/releases/download/RELEASE.2025-04-08T15-41-24Z/minio.darwin-arm64.RELEASE.2025-04-08T15-41-24Z.sha256sum
+
+Both downloaded files were verified against their official SHA256 files before
+extracting or executing them. Verified MinIO SHA256:
+340db41b2fe2672e2a0ffd427c218e1fe09f0ab896083539a3139630e08119f9
+
+Reproduction on another macOS arm64 host:
+1. Download Node18 and MinIO plus their SHA256 files from the sources above.
+2. Verify hashes, extract Node18, make the MinIO binary executable.
+3. Use a new temporary directory for all service data, not an existing database.
+4. Set PATH to the extracted Node18 bin directory and set:
+   export NODE_OPTIONS=--dns-result-order=ipv4first
+5. Run npm ci in the source checkout. Do not update package-lock.json.
+
+Actual dedicated PostgreSQL setup commands on this machine:
+/opt/homebrew/opt/postgresql@15/bin/initdb -D /private/tmp/context-lab-services/pgdata -U iposter --auth-local=trust --auth-host=trust
+/opt/homebrew/opt/postgresql@15/bin/pg_ctl -D /private/tmp/context-lab-services/pgdata -l /private/tmp/context-lab-services/postgres.log -o '-h 127.0.0.1 -p 5455 -k /private/tmp/context-lab-services' start
+/opt/homebrew/opt/postgresql@15/bin/createdb -h 127.0.0.1 -p 5455 -U iposter iposter
+/opt/homebrew/opt/postgresql@15/bin/psql -h 127.0.0.1 -p 5455 -U iposter -d iposter -c 'CREATE EXTENSION IF NOT EXISTS "uuid-ossp";'
+
+This temporary cluster uses trust only for the dedicated local test server. The
+server listens on 127.0.0.1, and the data directory is under the private temp root.
+
+Actual MinIO setup:
+- Binary: /private/tmp/context-lab-services/minio
+- Data: /private/tmp/context-lab-services/minio-data
+- Log: /private/tmp/context-lab-services/minio.log
+- PID file: /private/tmp/context-lab-services/minio.pid
+- Command: minio server /private/tmp/context-lab-services/minio-data --address 127.0.0.1:9001
+- Process environment: MINIO_BROWSER=off, MINIO_UPDATE=off.
+- MINIO_ROOT_USER and MINIO_ROOT_PASSWORD were loaded from the public upstream
+  fixture env/test.minio.env (MINIO_ACCESS_KEY and MINIO_SECRET_KEY).
+- No private account credentials or API auth files were read for this setup.
+
+Create the bucket from the repository root after MinIO has started:
+node -e 'const fs=require("fs"); const Minio=require("minio"); const settings=Object.fromEntries(fs.readFileSync("env/test.minio.env","utf8").trim().split(/\r?\n/).map(line=>line.split("="))); const client=new Minio.Client({endPoint:"127.0.0.1",port:9001,useSSL:false,accessKey:settings.MINIO_ACCESS_KEY,secretKey:settings.MINIO_SECRET_KEY}); (async()=>{if(!await client.bucketExists("images")) await client.makeBucket("images"); console.log("images bucket ready");})().catch(error=>{console.error(error.message); process.exitCode=1;});'
+
+Verification commands, with Node18 first on PATH and NODE_OPTIONS as above:
+node ./node_modules/jest/bin/jest.js --config jest.json --runInBand test/unit
+node ./node_modules/jest/bin/jest.js --config jest.json --runInBand test/e2e
+node ./node_modules/eslint/bin/eslint.js '{src,test}/**/*.ts'
+node ./node_modules/typescript/bin/tsc --project tsconfig.build.json --skipLibCheck
+
+Observed results on the unchanged upstream code:
+- Unit: exit 0, 37 suites, 99 tests passed, 8.634 s.
+- E2E: exit 0, 14 suites, 105 tests passed, 17.877 s.
+- Lint: exit 0, 0 errors, 95 inherited warnings.
+- Compile: exit 0.
+
+Verified result logs:
+/private/tmp/context-lab-preflight/node18-unit.log
+/private/tmp/context-lab-preflight/node18-e2e.log
+/private/tmp/context-lab-preflight/node18-lint.log
+/private/tmp/context-lab-preflight/node18-compile.log
+
+Stop only these dedicated temporary services when the experiment finishes:
+/opt/homebrew/opt/postgresql@15/bin/pg_ctl -D /private/tmp/context-lab-services/pgdata stop
+Send SIGTERM to the process ID recorded in /private/tmp/context-lab-services/minio.pid.
+
+The existing docker-compose.test.yaml remains the upstream alternative for
+machines with Docker; Docker was not installed on this host.

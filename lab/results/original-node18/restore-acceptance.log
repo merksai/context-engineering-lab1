@@ -1,0 +1,134 @@
+FAIL test/e2e/tests/post/PostRestoreAcceptance.spec.ts
+  Post.Restore independent acceptance
+    ✕ An author restores an own deleted draft or published post without changing its content or status (169 ms)
+    ✕ A different author cannot restore a deleted post or change its persisted state (213 ms)
+    ✕ A valid but absent post id produces the existing not-found code (106 ms)
+    ✕ A malformed post id produces the existing input-validation code (106 ms)
+    ✕ Restoring an active own post succeeds repeatedly and leaves it active (108 ms)
+    ✕ Restoration requires authentication and leaves the deleted post unchanged (109 ms)
+    ✕ Admin and guest roles cannot restore even their own deleted posts (108 ms)
+
+  ● Post.Restore independent acceptance › An author restores an own deleted draft or published post without changing its content or status
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+      52 |
+      53 |       const response: supertest.Response = await restorePost(post.getId(), accessToken);
+    > 54 |       expect(response.body.code).toBe(Code.SUCCESS.code);
+         |                                  ^
+      55 |
+      56 |       const restored: Post = await storedPost(post.getId());
+      57 |       expect(restored.getRemovedAt()).toBeNull();
+
+      at Object.<anonymous> (test/e2e/tests/post/PostRestoreAcceptance.spec.ts:54:34)
+
+  ● Post.Restore independent acceptance › A different author cannot restore a deleted post or change its persisted state
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 404
+
+      80 |     const response: supertest.Response = await restorePost(post.getId(), accessToken);
+      81 |
+    > 82 |     expect(response.body.code).toBe(Code.ACCESS_DENIED_ERROR.code);
+         |                                ^
+      83 |     await expectStillDeleted(post.getId(), before);
+      84 |   });
+      85 |
+
+      at Object.<anonymous> (test/e2e/tests/post/PostRestoreAcceptance.spec.ts:82:32)
+
+  ● Post.Restore independent acceptance › A valid but absent post id produces the existing not-found code
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1000
+    Received: 404
+
+      90 |     const response: supertest.Response = await restorePost(v4(), accessToken);
+      91 |
+    > 92 |     expect(response.body.code).toBe(Code.ENTITY_NOT_FOUND_ERROR.code);
+         |                                ^
+      93 |   });
+      94 |
+      95 |   test('A malformed post id produces the existing input-validation code', async () => {
+
+      at Object.<anonymous> (test/e2e/tests/post/PostRestoreAcceptance.spec.ts:92:32)
+
+  ● Post.Restore independent acceptance › A malformed post id produces the existing input-validation code
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1002
+    Received: 404
+
+       99 |     const response: supertest.Response = await restorePost('not-a-uuid', accessToken);
+      100 |
+    > 101 |     expect(response.body.code).toBe(Code.USE_CASE_PORT_VALIDATION_ERROR.code);
+          |                                ^
+      102 |   });
+      103 |
+      104 |   test('Restoring an active own post succeeds repeatedly and leaves it active', async () => {
+
+      at Object.<anonymous> (test/e2e/tests/post/PostRestoreAcceptance.spec.ts:101:32)
+
+  ● Post.Restore independent acceptance › Restoring an active own post succeeds repeatedly and leaves it active
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+      111 |     for (let attempt: number = 0; attempt < 2; attempt++) {
+      112 |       const response: supertest.Response = await restorePost(post.getId(), accessToken);
+    > 113 |       expect(response.body.code).toBe(Code.SUCCESS.code);
+          |                                  ^
+      114 |       const active: Post = await storedPost(post.getId());
+      115 |       expect(active.getRemovedAt()).toBeNull();
+      116 |       expect(preservedState(active)).toEqual(expected);
+
+      at Object.<anonymous> (test/e2e/tests/post/PostRestoreAcceptance.spec.ts:113:34)
+
+  ● Post.Restore independent acceptance › Restoration requires authentication and leaves the deleted post unchanged
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 401
+    Received: 404
+
+      129 |     const response: supertest.Response = await restorePost(post.getId());
+      130 |
+    > 131 |     expect(response.body.code).toBe(Code.UNAUTHORIZED_ERROR.code);
+          |                                ^
+      132 |     await expectStillDeleted(post.getId(), before);
+      133 |   });
+      134 |
+
+      at Object.<anonymous> (test/e2e/tests/post/PostRestoreAcceptance.spec.ts:131:32)
+
+  ● Post.Restore independent acceptance › Admin and guest roles cannot restore even their own deleted posts
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 404
+
+      143 |       const response: supertest.Response = await restorePost(post.getId(), accessToken);
+      144 |
+    > 145 |       expect(response.body.code).toBe(Code.ACCESS_DENIED_ERROR.code);
+          |                                  ^
+      146 |       await expectStillDeleted(post.getId(), before);
+      147 |     }
+      148 |   });
+
+      at Object.<anonymous> (test/e2e/tests/post/PostRestoreAcceptance.spec.ts:145:34)
+
+Test Suites: 1 failed, 1 total
+Tests:       7 failed, 7 total
+Snapshots:   0 total
+Time:        3.327 s, estimated 5 s
+Ran all test suites matching /test\/e2e\/tests\/post\/PostRestoreAcceptance.spec.ts/i.

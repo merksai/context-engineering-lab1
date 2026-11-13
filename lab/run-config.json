@@ -17,14 +17,22 @@
     "npm run lint",
     "./node_modules/.bin/tsc --project tsconfig.build.json --skipLibCheck"
   ],
-  "nodeVersion": "25.3.0",
-  "npmVersion": "11.7.0",
+  "nodeVersion": "18.20.8",
+  "npmVersion": "10.8.2",
   "originalChecks": {
     "unitSuitesPassed": 37,
     "unitTestsPassed": 99,
     "lintErrors": 0,
     "lintWarnings": 95,
     "compilePassed": true,
-    "e2eStatus": "not_run"
-  }
+    "e2eStatus": "passed",
+    "e2eSuitesPassed": 14,
+    "e2eTestsPassed": 105
+  },
+  "apps": false,
+  "memories": false,
+  "multiAgent": false,
+  "sandboxMode": "workspace-write",
+  "approvalPolicy": "never",
+  "nodeOptions": "--dns-result-order=ipv4first"
 }
