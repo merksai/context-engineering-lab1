@@ -158,5 +158,76 @@ describe('Post', () => {
     });
     
   });
+
+  describe('restore', () => {
+
+    test.each([PostStatus.DRAFT, PostStatus.PUBLISHED])('When a %s post is removed, expect it clears only removedAt', async (status) => {
+      const owner: PostOwner = await PostOwner.new(v4(), 'Post owner', UserRole.AUTHOR);
+      const image: PostImage = await PostImage.new(v4(), '/post/image.png');
+      const createdAt: Date = new Date('2020-01-01T10:00:00.000Z');
+      const editedAt: Date = new Date('2020-01-02T10:00:00.000Z');
+      const publishedAt: Date | undefined = status === PostStatus.PUBLISHED ? new Date('2020-01-03T10:00:00.000Z') : undefined;
+      const post: Post = await Post.new({
+        id: v4(),
+        owner: owner,
+        title: 'Original post title',
+        image: image,
+        content: 'Original post content',
+        status: status,
+        createdAt: createdAt,
+        editedAt: editedAt,
+        publishedAt: publishedAt,
+        removedAt: new Date('2020-01-04T10:00:00.000Z')
+      });
+      const originalState: Record<string, unknown> = getPostState(post);
+
+      await expect(post.restore()).resolves.toBeUndefined();
+
+      expect(getPostState(post)).toEqual({...originalState, removedAt: null});
+      expect(post.getOwner()).toBe(owner);
+      expect(post.getImage()).toBe(image);
+      expect(post.getCreatedAt()).toBe(createdAt);
+      expect(post.getEditedAt()).toBe(editedAt);
+      expect(post.getPublishedAt()).toBe(publishedAt || null);
+
+      await post.restore();
+
+      expect(getPostState(post)).toEqual({...originalState, removedAt: null});
+    });
+
+    test('When a draft is already active, expect it preserves default nullable fields and dates', async () => {
+      const post: Post = await Post.new({
+        owner: await PostOwner.new(v4(), 'Post owner', UserRole.AUTHOR),
+        title: 'Post title'
+      });
+      const originalState: Record<string, unknown> = getPostState(post);
+      const createdAt: Date = post.getCreatedAt();
+
+      await post.restore();
+      await post.restore();
+
+      expect(getPostState(post)).toEqual(originalState);
+      expect(post.getCreatedAt()).toBe(createdAt);
+    });
+
+  });
   
 });
+
+function getPostState(post: Post): Record<string, unknown> {
+  const owner: PostOwner = post.getOwner();
+  const image: PostImage | null = post.getImage();
+
+  return {
+    id: post.getId(),
+    owner: {id: owner.getId(), name: owner.getName(), role: owner.getRole()},
+    title: post.getTitle(),
+    image: image ? {id: image.getId(), relativePath: image.getRelativePath()} : null,
+    content: post.getContent(),
+    status: post.getStatus(),
+    createdAt: post.getCreatedAt().getTime(),
+    editedAt: post.getEditedAt()?.getTime() ?? null,
+    publishedAt: post.getPublishedAt()?.getTime() ?? null,
+    removedAt: post.getRemovedAt()?.getTime() ?? null
+  };
+}
