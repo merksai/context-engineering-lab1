@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "repo": "/private/tmp/context-engineering-runs/configured-1",
+  "base": "5c29c39e402c67105ca66ec4dd2a4cf84b285e39",
+  "rules": {
+    "R01": "Core imports do not depend on outer layers, Nest or TypeORM",
+    "R02": "REST controllers do not import repositories or core services",
+    "R03": "Input adapters validate through their async factory before execute",
+    "R04": "Core business errors use Exception.new with Code",
+    "R05": "REST routes declare and return CoreApiResponse.success",
+    "R06": "Public use-case/controller result types do not expose entities",
+    "R07": "Injected use cases have matching registered tokens and contract-based wrappers"
+  },
+  "scope": {
+    "baseFiles": 185,
+    "currentFiles": 189,
+    "paths": "Tracked and untracked non-ignored src/**/*.ts; base uses git show. Deleted files omitted from current.",
+    "excluded": [
+      "node_modules",
+      "test",
+      "*.d.ts"
+    ],
+    "parser": "TypeScript 4.9.5"
+  },
+  "bounds": [
+    "Syntax AST only; no compiler type checking, model grading or control-flow proof.",
+    "Known @core/@application/@infrastructure aliases and relative imports; literal import/export/require/dynamic-import sources.",
+    "R02 checks dependency imports, not runtime service location or objects obtained through unrelated factories.",
+    "R03 factories use direct top-level return of an identifier with a preceding awaited identifier.validate(); controller execute accepts a preceding const = await Adapter.new(...) or inline await Adapter.new(...).",
+    "R03 does not prove all branches, validate the validator implementation, or follow aliases, assignments or helper functions.",
+    "R04 checks core throw expressions, direct raw Error/HTTP exception construction and Exception.new object-literal code; CoreAssert generic throw helper is exempt.",
+    "R05 checks declared Promise<CoreApiResponse<...>> or CoreApiResponse<...> and explicit route returns, not path completeness or response helper aliases.",
+    "R06 follows imported entity type references and same-file type aliases up to 10 levels; it does not inspect DTO fields, inferred types or re-export chains.",
+    "R07 checks globally present provider objects, direct imported contract inheritance and directly returned wrapper constructions (one local binding); it does not prove Nest module visibility or runtime resolution.",
+    "Identity is rule+file+declaration+kind+subject; duplicate identities are compared as multisets, independent of line shifts."
+  ],
+  "summary": {
+    "base": 0,
+    "current": 0,
+    "introduced": 0,
+    "existing": 0,
+    "resolved": 0,
+    "parserErrors": 0
+  },
+  "byRule": {
+    "R01": {
+      "introduced": 0,
+      "existing": 0,
+      "resolved": 0
+    },
+    "R02": {
+      "introduced": 0,
+      "existing": 0,
+      "resolved": 0
+    },
+    "R03": {
+      "introduced": 0,
+      "existing": 0,
+      "resolved": 0
+    },
+    "R04": {
+      "introduced": 0,
+      "existing": 0,
+      "resolved": 0
+    },
+    "R05": {
+      "introduced": 0,
+      "existing": 0,
+      "resolved": 0
+    },
+    "R06": {
+      "introduced": 0,
+      "existing": 0,
+      "resolved": 0
+    },
+    "R07": {
+      "introduced": 0,
+      "existing": 0,
+      "resolved": 0
+    }
+  },
+  "introduced": [],
+  "existing": [],
+  "resolved": [],
+  "parserErrors": []
+}
