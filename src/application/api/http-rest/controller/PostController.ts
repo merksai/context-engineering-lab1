@@ -17,12 +17,14 @@ import { GetPostListUseCase } from '@core/domain/post/usecase/GetPostListUseCase
 import { GetPostUseCase } from '@core/domain/post/usecase/GetPostUseCase';
 import { PublishPostUseCase } from '@core/domain/post/usecase/PublishPostUseCase';
 import { RemovePostUseCase } from '@core/domain/post/usecase/RemovePostUseCase';
+import { RestorePostUseCase } from '@core/domain/post/usecase/RestorePostUseCase';
 import { CreatePostAdapter } from '@infrastructure/adapter/usecase/post/CreatePostAdapter';
 import { EditPostAdapter } from '@infrastructure/adapter/usecase/post/EditPostAdapter';
 import { GetPostAdapter } from '@infrastructure/adapter/usecase/post/GetPostAdapter';
 import { GetPostListAdapter } from '@infrastructure/adapter/usecase/post/GetPostListAdapter';
 import { PublishPostAdapter } from '@infrastructure/adapter/usecase/post/PublishPostAdapter';
 import { RemovePostAdapter } from '@infrastructure/adapter/usecase/post/RemovePostAdapter';
+import { RestorePostAdapter } from '@infrastructure/adapter/usecase/post/RestorePostAdapter';
 import { FileStorageConfig } from '@infrastructure/config/FileStorageConfig';
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Inject, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiBody, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
@@ -50,6 +52,9 @@ export class PostController {
 
     @Inject(PostDITokens.RemovePostUseCase)
     private readonly removePostUseCase: RemovePostUseCase,
+
+    @Inject(PostDITokens.RestorePostUseCase)
+    private readonly restorePostUseCase: RestorePostUseCase,
   ) {}
   
   @Post()
@@ -174,6 +179,19 @@ export class PostController {
     await this.removePostUseCase.execute(adapter);
     
     return CoreApiResponse.success();
+  }
+
+  @Post(':postId/restore')
+  @HttpAuth(UserRole.AUTHOR)
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @ApiResponse({status: HttpStatus.OK, type: HttpRestApiResponsePost})
+  public async restorePost(@HttpUser() user: HttpUserPayload, @Param('postId') postId: string): Promise<CoreApiResponse<PostUseCaseDto>> {
+    const adapter: RestorePostAdapter = await RestorePostAdapter.new({executorId: user.id, postId: postId});
+    const post: PostUseCaseDto = await this.restorePostUseCase.execute(adapter);
+    this.setFileStorageBasePath([post]);
+
+    return CoreApiResponse.success(post);
   }
   
   private setFileStorageBasePath(posts: PostUseCaseDto[]): void {

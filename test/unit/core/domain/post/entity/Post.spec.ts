@@ -158,5 +158,44 @@ describe('Post', () => {
     });
     
   });
+
+  describe('restore', () => {
+
+    test.each([PostStatus.DRAFT, PostStatus.PUBLISHED])('Expect it restores a removed %s post without changing other data', async (status: PostStatus) => {
+      const post: Post = await Post.new({
+        owner      : await PostOwner.new(v4(), v4(), UserRole.AUTHOR),
+        title      : 'Post title',
+        image      : await PostImage.new(v4(), '/relative/path'),
+        content    : 'Post content',
+        status     : status,
+        createdAt  : new Date(Date.now() - 4000),
+        editedAt   : new Date(Date.now() - 3000),
+        publishedAt: status === PostStatus.PUBLISHED ? new Date(Date.now() - 2000) : undefined,
+      });
+      const originalData: Record<string, unknown> = {...post};
+
+      await post.remove();
+      expect(post.getRemovedAt()).toBeInstanceOf(Date);
+
+      await post.restore();
+
+      expect(post.getRemovedAt()).toBeNull();
+      expect(post).toEqual(originalData);
+    });
+
+    test('Expect restoring an active post leaves all data unchanged', async () => {
+      const post: Post = await Post.new({
+        owner: await PostOwner.new(v4(), v4(), UserRole.AUTHOR),
+        title: 'Post title',
+      });
+      const originalData: Record<string, unknown> = {...post};
+
+      await post.restore();
+      await post.restore();
+
+      expect(post).toEqual(originalData);
+    });
+
+  });
   
 });
