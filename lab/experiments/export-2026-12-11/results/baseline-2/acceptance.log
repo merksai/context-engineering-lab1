@@ -1,0 +1,24 @@
+
+> typescript-clean-architecture@1.0.0 test
+> jest --config jest.json --runInBand --cacheDirectory=.coverage/jest-cache test/e2e/tests/user/AccountExportAcceptance.spec.ts
+
+PASS test/e2e/tests/user/AccountExportAcceptance.spec.ts
+  Independent account export acceptance
+    ✓ allows AUTHOR to export an empty account (77 ms)
+    ✓ allows ADMIN to export an empty account (66 ms)
+    ✓ allows GUEST to export an empty account (76 ms)
+    ✓ returns version, fresh ISO date and download headers (12 ms)
+    ✓ exports both own active statuses in deterministic order (11 ms)
+    ✓ exports unattached own media with a public URL and no metadata (9 ms)
+    ✓ filters posts by DRAFT while retaining media (9 ms)
+    ✓ filters posts by PUBLISHED while retaining media (8 ms)
+    ✓ rejects invalid status through the normal error contract (7 ms)
+    ✓ rejects missing and malformed authentication (5 ms)
+    ✓ ignores a caller-supplied foreign user id and exposes no secrets (10 ms)
+    ✓ export leaves active and removed records unchanged (16 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       12 passed, 12 total
+Snapshots:   0 total
+Time:        2.373 s
+Ran all test suites matching /test\/e2e\/tests\/user\/AccountExportAcceptance.spec.ts/i.

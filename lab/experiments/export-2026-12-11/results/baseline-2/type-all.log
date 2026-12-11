@@ -1,0 +1,4 @@
+test/unit/application/api/http-rest/controller/UserController.spec.ts(18,40): error TS2554: Expected 4 arguments, but got 3.
+test/unit/application/api/http-rest/controller/UserController.spec.ts(20,11): error TS2322: Type 'CoreApiResponse<unknown>' is not assignable to type '{ data: HttpRestApiModelUserExport | null; }'.
+  Types of property 'data' are incompatible.
+    Type 'unknown' is not assignable to type 'HttpRestApiModelUserExport | null'.

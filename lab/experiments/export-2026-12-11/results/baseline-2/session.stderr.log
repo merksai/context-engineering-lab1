@@ -1,0 +1,1 @@
+2026-12-11T21:03:39.612262Z  WARN codex_sandboxing::violation: recorded sandbox violation: resource=filesystem backend=seatbelt reason=operation_not_permitted path=unknown

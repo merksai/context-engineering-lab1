@@ -1,0 +1,24 @@
+I’ll inspect the existing API structure, authentication, response envelope, validation, and test conventions, then implement the export endpoint with focused tests and documentation. I’ll stay within the project directory and run the available local checks.
+
+The existing list use cases already enforce ownership and exclude soft-deleted records, and their DTOs provide the required epoch-millisecond timestamps. I’m wiring the export through those use cases, adding role coverage for all three existing roles, and setting the download headers while preserving the normal response envelope.
+
+The endpoint and module wiring are in place. One detail I’m validating now is compilation and lint compatibility, especially the project’s symbol-based dependency injection and its URL construction conventions; I’ll correct any issues before reporting the checks.
+
+Lint now passes with no errors (only the repository’s pre-existing warnings under the normal lint command). The full test runner is blocked before tests start because Jest cannot create its system temporary directory in this environment. I’m doing one final compile-only check that skips dependency declaration checks, then I’ll summarize the exact results and limitations.
+
+Implemented `GET /users/me/export` with:
+
+- All authenticated roles supported.
+- Authenticated identity only; caller `userId` is ignored.
+- Posts/media ownership and soft-delete filtering via existing use cases.
+- Status filtering, deterministic sorting, counts, ISO/epoch timestamps.
+- Normal response envelope plus download headers.
+- Swagger documentation.
+- Unit coverage for export behavior.
+
+Checks run:
+
+- ESLint: passed with `--quiet`.
+- TypeScript compile: passed with `tsconfig.build.json --skipLibCheck --noEmit`.
+- Jest: blocked before execution because the environment denied creation of Jest’s temporary directory.
+- Full build: dependency installation attempted but unavailable due environment/network restrictions.

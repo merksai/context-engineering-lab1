@@ -1,0 +1,183 @@
+diff --git a/src/application/api/http-rest/controller/UserController.ts b/src/application/api/http-rest/controller/UserController.ts
+index 7243dc6..f2b57d3 100644
+--- a/src/application/api/http-rest/controller/UserController.ts
++++ b/src/application/api/http-rest/controller/UserController.ts
+@@ -3,16 +3,29 @@ import { HttpUser } from '@application/api/http-rest/auth/decorator/HttpUser';
+ import { HttpUserPayload } from '@application/api/http-rest/auth/type/HttpAuthTypes';
+ import { HttpRestApiModelCreateUserBody } from '@application/api/http-rest/controller/documentation/user/HttpRestApiModelCreateUserBody';
+ import { HttpRestApiResponseUser } from '@application/api/http-rest/controller/documentation/user/HttpRestApiResponseUser';
++import { HttpRestApiModelUserExport } from '@application/api/http-rest/controller/documentation/user/HttpRestApiModelUserExport';
+ import { CoreApiResponse } from '@core/common/api/CoreApiResponse';
+ import { UserRole } from '@core/common/enums/UserEnums';
+ import { UserDITokens } from '@core/domain/user/di/UserDITokens';
+ import { CreateUserUseCase } from '@core/domain/user/usecase/CreateUserUseCase';
+ import { UserUseCaseDto } from '@core/domain/user/usecase/dto/UserUseCaseDto';
++import { GetPostListUseCase } from '@core/domain/post/usecase/GetPostListUseCase';
++import { GetMediaListUseCase } from '@core/domain/media/usecase/GetMediaListUseCase';
++import { PostUseCaseDto } from '@core/domain/post/usecase/dto/PostUseCaseDto';
++import { MediaUseCaseDto } from '@core/domain/media/usecase/dto/MediaUseCaseDto';
++import { PostStatus } from '@core/common/enums/PostEnums';
++import { PostDITokens } from '@core/domain/post/di/PostDITokens';
++import { MediaDITokens } from '@core/domain/media/di/MediaDITokens';
++import { GetPostListAdapter } from '@infrastructure/adapter/usecase/post/GetPostListAdapter';
++import { GetMediaListAdapter } from '@infrastructure/adapter/usecase/media/GetMediaListAdapter';
++import { FileStorageConfig } from '@infrastructure/config/FileStorageConfig';
+ import { GetUserUseCase } from '@core/domain/user/usecase/GetUserUseCase';
+ import { CreateUserAdapter } from '@infrastructure/adapter/usecase/user/CreateUserAdapter';
+ import { GetUserAdapter } from '@infrastructure/adapter/usecase/user/GetUserAdapter';
+-import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Post } from '@nestjs/common';
+-import { ApiBearerAuth, ApiBody, ApiResponse, ApiTags } from '@nestjs/swagger';
++import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Post, Query, Res } from '@nestjs/common';
++import { ApiBearerAuth, ApiBody, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
++import { Response } from 'express';
++import { resolve } from 'url';
+ 
+ @Controller('users')
+ @ApiTags('users')
+@@ -24,6 +37,12 @@ export class UserController {
+     
+     @Inject(UserDITokens.GetUserUseCase)
+     private readonly getUserUseCase: GetUserUseCase,
++
++    @Inject(PostDITokens.GetPostListUseCase)
++    private readonly getPostListUseCase: GetPostListUseCase,
++
++    @Inject(MediaDITokens.GetMediaListUseCase)
++    private readonly getMediaListUseCase: GetMediaListUseCase,
+   ) {}
+   
+   @Post('account')
+@@ -56,5 +75,35 @@ export class UserController {
+     
+     return CoreApiResponse.success(user);
+   }
++
++  @Get('me/export')
++  @HttpCode(HttpStatus.OK)
++  @ApiBearerAuth()
++  @HttpAuth(UserRole.AUTHOR, UserRole.ADMIN, UserRole.GUEST)
++  @ApiQuery({name: 'status', enum: PostStatus, required: false})
++  @ApiResponse({status: HttpStatus.OK, type: HttpRestApiModelUserExport})
++  public async exportMe(
++    @HttpUser() httpUser: HttpUserPayload,
++    @Query('status') status: PostStatus,
++    @Res({passthrough: true}) response: Response
++  ): Promise<CoreApiResponse<unknown>> {
++    const user: UserUseCaseDto = await this.getUserUseCase.execute(await GetUserAdapter.new({userId: httpUser.id}));
++    const posts: PostUseCaseDto[] = await this.getPostListUseCase.execute(await GetPostListAdapter.new({executorId: httpUser.id, ownerId: httpUser.id, status}));
++    const media: MediaUseCaseDto[] = await this.getMediaListUseCase.execute(await GetMediaListAdapter.new({executorId: httpUser.id}));
++
++    posts.sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
++    media.sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
++    const data: HttpRestApiModelUserExport = {
++      schemaVersion: 1,
++      exportedAt: new Date().toISOString(),
++      profile: {id: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email, role: user.role},
++      posts: posts.map(post => ({id: post.id, title: post.title, content: post.content, status: post.status, imageId: post.image?.id || null, createdAt: post.createdAt, editedAt: post.editedAt, publishedAt: post.publishedAt})),
++      media: media.map(item => ({id: item.id, name: item.name, type: item.type, url: resolve(FileStorageConfig.BASE_PATH, item.url), createdAt: item.createdAt, editedAt: item.editedAt})),
++      counts: {posts: posts.length, media: media.length}
++    };
++    response.header('Content-Type', 'application/json');
++    response.header('Content-Disposition', 'attachment; filename="user-export.json"');
++    return CoreApiResponse.success(data);
++  }
+   
+ }
+diff --git a/src/application/api/http-rest/controller/documentation/user/HttpRestApiModelUserExport.ts b/src/application/api/http-rest/controller/documentation/user/HttpRestApiModelUserExport.ts
+new file mode 100644
+index 0000000..075d5a3
+--- /dev/null
++++ b/src/application/api/http-rest/controller/documentation/user/HttpRestApiModelUserExport.ts
+@@ -0,0 +1,11 @@
++import { ApiProperty } from '@nestjs/swagger';
++import { UserRole } from '@core/common/enums/UserEnums';
++
++export class HttpRestApiModelUserExport {
++  @ApiProperty({type: 'object'}) public profile: {id: string, firstName: string, lastName: string, email: string, role: UserRole};
++  @ApiProperty({type: 'array', items: {type: 'object'}}) public posts: unknown[];
++  @ApiProperty({type: 'array', items: {type: 'object'}}) public media: unknown[];
++  @ApiProperty({type: 'object'}) public counts: {posts: number, media: number};
++  @ApiProperty({example: 1}) public schemaVersion: number;
++  @ApiProperty({type: 'string', format: 'date-time'}) public exportedAt: string;
++}
+diff --git a/src/application/di/MediaModule.ts b/src/application/di/MediaModule.ts
+index 958e7be..1da466c 100644
+--- a/src/application/di/MediaModule.ts
++++ b/src/application/di/MediaModule.ts
+@@ -93,6 +93,9 @@ const handlerProviders: Provider[] = [
+     ...persistenceProviders,
+     ...useCaseProviders,
+     ...handlerProviders,
++  ],
++  exports: [
++    MediaDITokens.GetMediaListUseCase
+   ]
+ })
+ export class MediaModule {}
+diff --git a/src/application/di/PostModule.ts b/src/application/di/PostModule.ts
+index 7815eaf..17d0b03 100644
+--- a/src/application/di/PostModule.ts
++++ b/src/application/di/PostModule.ts
+@@ -91,6 +91,9 @@ const handlerProviders: Provider[] = [
+     ...persistenceProviders,
+     ...useCaseProviders,
+     ...handlerProviders,
++  ],
++  exports: [
++    PostDITokens.GetPostListUseCase
+   ]
+ })
+ export class PostModule {}
+diff --git a/src/application/di/UserModule.ts b/src/application/di/UserModule.ts
+index a9571a9..5649452 100644
+--- a/src/application/di/UserModule.ts
++++ b/src/application/di/UserModule.ts
+@@ -1,4 +1,6 @@
+ import { UserController } from '@application/api/http-rest/controller/UserController';
++import { MediaModule } from '@application/di/MediaModule';
++import { PostModule } from '@application/di/PostModule';
+ import { UserDITokens } from '@core/domain/user/di/UserDITokens';
+ import { HandleGetUserPreviewQueryService } from '@core/service/user/handler/HandleGetUserPreviewQueryService';
+ import { CreateUserService } from '@core/service/user/usecase/CreateUserService';
+@@ -39,6 +41,7 @@ const handlerProviders: Provider[] = [
+ ];
+ 
+ @Module({
++  imports: [MediaModule, PostModule],
+   controllers: [
+     UserController
+   ],
+diff --git a/test/unit/application/api/http-rest/controller/UserController.spec.ts b/test/unit/application/api/http-rest/controller/UserController.spec.ts
+new file mode 100644
+index 0000000..7030450
+--- /dev/null
++++ b/test/unit/application/api/http-rest/controller/UserController.spec.ts
+@@ -0,0 +1,28 @@
++import { UserController } from '@application/api/http-rest/controller/UserController';
++import { UserRole } from '@core/common/enums/UserEnums';
++import { PostStatus } from '@core/common/enums/PostEnums';
++import { v4 } from 'uuid';
++import { HttpRestApiModelUserExport } from '@application/api/http-rest/controller/documentation/user/HttpRestApiModelUserExport';
++
++describe('UserController account export', () => {
++  test('uses the authenticated user, filters and sorts export data, and sets download headers', async () => {
++    const userId: string = v4();
++    const otherId: string = v4();
++    const userUseCase: {execute: jest.Mock} = {execute: jest.fn().mockResolvedValue({id: userId, firstName: 'A', lastName: 'B', email: 'a@b.test', role: UserRole.GUEST})};
++    const postsUseCase: {execute: jest.Mock} = {execute: jest.fn().mockResolvedValue([
++      {id: otherId, title: 'later', content: null, status: PostStatus.DRAFT, image: null, createdAt: 2, editedAt: null, publishedAt: null},
++      {id: userId, title: 'earlier', content: 'text', status: PostStatus.PUBLISHED, image: {id: otherId}, createdAt: 1, editedAt: null, publishedAt: 1}
++    ])};
++    const mediaUseCase: {execute: jest.Mock} = {execute: jest.fn().mockResolvedValue([{id: otherId, name: 'file', type: 'IMAGE', url: '/file.png', createdAt: 1, editedAt: null}])};
++    const response: {header: jest.Mock} = {header: jest.fn()};
++    const controller: UserController = new UserController(userUseCase as never, postsUseCase as never, mediaUseCase as never);
++
++    const result: {data: HttpRestApiModelUserExport | null} = await controller.exportMe({id: userId} as never, PostStatus.PUBLISHED, response as never);
++
++    expect(postsUseCase.execute).toHaveBeenCalledWith(expect.objectContaining({executorId: userId, ownerId: userId, status: PostStatus.PUBLISHED}));
++    expect(mediaUseCase.execute).toHaveBeenCalledWith(expect.objectContaining({executorId: userId}));
++    expect((result.data as HttpRestApiModelUserExport).posts.map((post: any) => post.id)).toEqual([userId, otherId]);
++    expect(result.data?.counts).toEqual({posts: 2, media: 1});
++    expect(response.header).toHaveBeenCalledWith('Content-Disposition', 'attachment; filename="user-export.json"');
++  });
++});
