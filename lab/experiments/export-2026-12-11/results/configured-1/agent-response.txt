@@ -1,0 +1,24 @@
+I’m implementing this as a new REST use case, so I’ll first read the project’s required use-case skill and inspect the existing user/post/media patterns before editing.
+
+The existing repositories already exclude soft-deleted records by default and expose owner-scoped queries. I’ll add a read-only user-domain export service that composes those ports, keep caller identity sourced only from the JWT payload, and set the download headers in the controller while preserving the standard envelope.
+
+The implementation now compiles at the TypeScript level. I’m doing the final repository checks and reviewing the diff for layer/DI issues; I also noticed the newly added files are untracked, so I’m including them in that review explicitly.
+
+All newly introduced lint errors are resolved; lint now exits successfully with only pre-existing warnings. The build TypeScript check and diff whitespace check also pass. I’m running the available unit suite once as the final verification; external-service E2E is intentionally not runnable here.
+
+Implemented `GET /users/me/export` with:
+
+- JWT identity only; all existing roles supported.
+- Profile, active posts/media, counts, sorting, optional `status` filter.
+- ISO timestamp and epoch-millisecond entity dates.
+- Absolute media URLs.
+- Standard response envelope plus download headers.
+- No persistence mutations or sensitive fields exposed.
+
+Checks run:
+
+- Unit tests: 37 suites, 99 tests passed.
+- TypeScript checks passed.
+- ESLint passed with existing warnings only.
+- `git diff --check` passed.
+- E2E was not run because external services are unavailable.

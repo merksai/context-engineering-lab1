@@ -1,0 +1,267 @@
+diff --git a/.agents/skills/implement-api-use-case/SKILL.md b/.agents/skills/implement-api-use-case/SKILL.md
+new file mode 100644
+index 0000000..42c30cf
+--- /dev/null
++++ b/.agents/skills/implement-api-use-case/SKILL.md
+@@ -0,0 +1,26 @@
++---
++name: implement-api-use-case
++description: Добавление и изменение REST use case в этом TypeScript Clean Architecture проекте, от входного порта и бизнес-сервиса до HTTP-контракта и DI. Применять также при изменении существующего сценария; не требуется для правок только документации или форматирования.
++---
++
++# REST use case
++
++Сохраняй соглашения R01-R07 из корневого `AGENTS.md`. Все пути ниже указаны от корня репозитория; читай только материалы, нужные текущему изменению.
++
++## Выбрать существующий путь
++
++Для изменяемого сценария проследи его текущую цепочку: controller -> adapter/port -> use case interface -> service -> domain/repository port, затем DI token и provider. При добавлении найди близкий сценарий того же домена. Используй его как образец размещения, а условия доступа, поля и результат выводи из запроса пользователя и действующих контрактов.
++
++- Если нужна форма входа или HTTP-обвязка, читай соответствующий adapter и controller. Небольшой пример: `src/infrastructure/adapter/usecase/user/CreateUserAdapter.ts`, `src/application/api/http-rest/controller/UserController.ts`.
++- Если меняется бизнес-логика, читай связанные entity, persistence port и service. Пример связи портов, ошибок и DTO: `src/core/service/user/usecase/CreateUserService.ts`. Для взаимодействия доменов через query port: `src/core/service/post/usecase/EditPostService.ts`.
++- Если меняются provider или транзакционность, сначала читай конкретный use case interface. Сравнивать достаточно нужную ветвь: обычный `src/core/domain/user/usecase/CreateUserUseCase.ts` + `src/application/di/UserModule.ts`; транзакционный `src/core/domain/post/usecase/EditPostUseCase.ts` + `src/application/di/PostModule.ts`. Механику commit/rollback читай в `src/infrastructure/transaction/TransactionalUseCaseWrapper.ts`, только если затронуты эти hooks.
++
++## Провести изменение через слои
++
++1. Определи вход, результат, условия доступа, ошибки и наблюдаемые изменения состояния. Для существующего сценария сначала установи, какая часть поведения меняется и какие его вызовы/тесты зависят от контракта.
++2. Согласуй port, interface и реализацию. Новые контракты размещай рядом с существующими в `src/core/domain/<domain>/`; реализацию - в `src/core/service/<domain>/usecase/`. При модификации обновляй действующую цепочку; новый сценарий добавляй, если это требуется задачей. Сохраняй бизнес-операции в домене и orchestration через порты в сервисе.
++3. Согласуй входной adapter с port и вызывающей стороной (R03). Источник доверенного пользователя бери из существующего auth-контекста контроллера, если сценарий его использует. Обнови затронутые HTTP-модели в `controller/documentation/<domain>/` и возвращаемый тип согласно R04-R06.
++4. Проверь DI token, список `inject`, порядок аргументов конструктора и регистрацию provider в модуле домена. Решение о wrapper принимай по объявленному interface (R07), а не по наличию записи в repository.
++5. Добавь или измени тесты наблюдаемого поведения. Для service используй соседний unit-тест (например, `test/unit/core/service/user/usecase/CreateUserService.spec.ts`); для HTTP-контракта - соседний E2E (например, `test/e2e/tests/user/User.spec.ts`). По затронутому поведению проверь успешный результат/состояние, входную валидацию, ошибки и доступ; при изменении DTO проверь его публичные поля. E2E-файлы можно подготовить без сетевого запуска.
++
++Запусти применимые команды из `AGENTS.md`, сохраняя локальный кеш Jest даже для одного файла. Просмотри diff по R01-R07 и сообщи выполненные проверки, их результат и оставшиеся ограничения. Не объявляй E2E успешными по одному лишь прохождению unit-тестов.
+diff --git a/AGENTS.md b/AGENTS.md
+new file mode 100644
+index 0000000..135fe70
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,35 @@
++# Работа с проектом
++
++При добавлении или изменении REST use case обязательно прочитай [implement-api-use-case](.agents/skills/implement-api-use-case/SKILL.md) до правки кода. Для остальных задач этот skill не требуется.
++
++## Карта
++
++- `src/core/domain/<domain>/` - сущности, входные порты, контракты use case, выходные DTO и DI tokens.
++- `src/core/service/<domain>/` - реализации бизнес-сценариев через порты.
++- `src/infrastructure/` - валидируемые входные адаптеры, persistence и transaction wrapper.
++- `src/application/api/http-rest/` - контроллеры, auth, документация и общий фильтр ошибок; `src/application/di/` - сборка зависимостей.
++- `test/unit/` - проверки домена и сервисов; `test/e2e/` - HTTP-контракт с PostgreSQL и Minio.
++
++## Семь соглашений
++
++1. **R01 - границы core.** В `src/core/` не добавляй импорты Nest, TypeORM, `@application` или `@infrastructure` (включая относительные аналоги). Сервис зависит от core-портов: [CreateUserService](src/core/service/user/usecase/CreateUserService.ts).
++2. **R02 - тонкий контроллер.** Контроллер вызывает интерфейс use case; репозитории и конкретные реализации сервисов подключаются в DI-модуле: [UserController](src/application/api/http-rest/controller/UserController.ts), [UserModule](src/application/di/UserModule.ts).
++3. **R03 - жизненный цикл адаптера.** Входной adapter реализует port, наследует `UseCaseValidatableAdapter`, задает `@Exclude`/`@Expose` и валидаторы. Его async `new()` делает `plainToClass`, затем `await adapter.validate()`; контроллер ожидает фабрику перед `execute`: [CreateUserAdapter](src/infrastructure/adapter/usecase/user/CreateUserAdapter.ts).
++4. **R04 - бизнес-ошибки.** Используй `Exception.new({code: Code...})`, при необходимости через `CoreAssert`. Сериализацию оставляй [NestHttpExceptionFilter](src/application/api/http-rest/exception-filter/NestHttpExceptionFilter.ts). Текущий HTTP-контракт передает прикладной код ошибки в теле при HTTP 200: [User.spec.ts](test/e2e/tests/user/User.spec.ts).
++5. **R05 - общий ответ.** REST-метод возвращает `CoreApiResponse<T>` через `CoreApiResponse.success(result)` или `success()` для `void`; общий envelope содержит `code`, `message`, `timestamp`, `data`: [CoreApiResponse](src/core/common/api/CoreApiResponse.ts), [PostController](src/application/api/http-rest/controller/PostController.ts).
++6. **R06 - результат сценария.** Наружу возвращается use case DTO или `void` по контракту, без доменной сущности или ORM-модели. Преобразование выполняется в сервисе: [CreateUserService](src/core/service/user/usecase/CreateUserService.ts), [UserUseCaseDto](src/core/domain/user/usecase/dto/UserUseCaseDto.ts).
++7. **R07 - DI и транзакции.** Use case регистрируется и внедряется через domain DI token. `TransactionalUseCaseWrapper` нужен только контракту, явно расширяющему `TransactionalUseCase`: [EditPostUseCase](src/core/domain/post/usecase/EditPostUseCase.ts), [PostModule](src/application/di/PostModule.ts). Запись сама по себе не является таким признаком: [CreateUserUseCase](src/core/domain/user/usecase/CreateUserUseCase.ts) расширяет обычный `UseCase`, [UserModule](src/application/di/UserModule.ts) подключает сервис без wrapper.
++
++## Проверки
++
++Команды выполняются из корня с установленными зависимостями. В среде запуска сеть отключена; E2E с внешними сервисами выполняет отдельный evaluator. Указывай, какие проверки запускал сам. Внешняя оценка использует Node 18; текущую версию оболочки уточняй через `node --version`.
++
++```sh
++npm test -- --runInBand --cacheDirectory=.coverage/jest-cache test/unit
++npm run lint
++./node_modules/.bin/tsc --project tsconfig.build.json --skipLibCheck --noEmit
++./node_modules/.bin/tsc --project tsconfig.json --skipLibCheck --noEmit
++git diff --check
++```
++
++Кеш Jest держи внутри проекта и при точечном запуске. `npm run build` вызывает установку зависимостей из [scripts/build.sh](scripts/build.sh); для проверки компиляции достаточно прямых команд выше. Состав тестов и aliases заданы в [jest.json](jest.json) и [tsconfig.json](tsconfig.json).
+diff --git a/src/application/api/http-rest/controller/UserController.ts b/src/application/api/http-rest/controller/UserController.ts
+index 7243dc6..07100b2 100644
+--- a/src/application/api/http-rest/controller/UserController.ts
++++ b/src/application/api/http-rest/controller/UserController.ts
+@@ -9,10 +9,17 @@ import { UserDITokens } from '@core/domain/user/di/UserDITokens';
+ import { CreateUserUseCase } from '@core/domain/user/usecase/CreateUserUseCase';
+ import { UserUseCaseDto } from '@core/domain/user/usecase/dto/UserUseCaseDto';
+ import { GetUserUseCase } from '@core/domain/user/usecase/GetUserUseCase';
++import { ExportUserDataUseCase } from '@core/domain/user/usecase/ExportUserDataUseCase';
++import { UserExportDto } from '@core/domain/user/usecase/dto/UserExportDto';
++import { ExportUserDataAdapter } from '@infrastructure/adapter/usecase/user/ExportUserDataAdapter';
++import { PostStatus } from '@core/common/enums/PostEnums';
+ import { CreateUserAdapter } from '@infrastructure/adapter/usecase/user/CreateUserAdapter';
+ import { GetUserAdapter } from '@infrastructure/adapter/usecase/user/GetUserAdapter';
+-import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Post } from '@nestjs/common';
+-import { ApiBearerAuth, ApiBody, ApiResponse, ApiTags } from '@nestjs/swagger';
++import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Post, Query, Res } from '@nestjs/common';
++import { Response } from 'express';
++import { resolve } from 'url';
++import { FileStorageConfig } from '@infrastructure/config/FileStorageConfig';
++import { ApiBearerAuth, ApiBody, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+ 
+ @Controller('users')
+ @ApiTags('users')
+@@ -24,6 +31,8 @@ export class UserController {
+     
+     @Inject(UserDITokens.GetUserUseCase)
+     private readonly getUserUseCase: GetUserUseCase,
++    @Inject(UserDITokens.ExportUserDataUseCase)
++    private readonly exportUserDataUseCase: ExportUserDataUseCase,
+   ) {}
+   
+   @Post('account')
+@@ -44,6 +53,20 @@ export class UserController {
+     
+     return CoreApiResponse.success(createdUser);
+   }
++
++  @Get('me/export')
++  @HttpCode(HttpStatus.OK)
++  @ApiBearerAuth()
++  @HttpAuth(UserRole.AUTHOR, UserRole.ADMIN, UserRole.GUEST)
++  @ApiQuery({name: 'status', enum: PostStatus, required: false})
++  public async exportMe(@HttpUser() user: HttpUserPayload, @Query() query: {status?: PostStatus}, @Res({passthrough: true}) response: Response): Promise<CoreApiResponse<UserExportDto>> {
++    const adapter: ExportUserDataAdapter = await ExportUserDataAdapter.new({userId: user.id, status: query.status});
++    const data: UserExportDto = await this.exportUserDataUseCase.execute(adapter);
++    data.media.forEach(item => item.url = resolve(FileStorageConfig.BASE_PATH, item.url));
++    response.setHeader('Content-Type', 'application/json');
++    response.setHeader('Content-Disposition', 'attachment; filename="user-export.json"');
++    return CoreApiResponse.success(data);
++  }
+   
+   @Get('me')
+   @HttpCode(HttpStatus.OK)
+diff --git a/src/application/di/MediaModule.ts b/src/application/di/MediaModule.ts
+index 958e7be..9124eaa 100644
+--- a/src/application/di/MediaModule.ts
++++ b/src/application/di/MediaModule.ts
+@@ -94,5 +94,6 @@ const handlerProviders: Provider[] = [
+     ...useCaseProviders,
+     ...handlerProviders,
+   ]
++  , exports: [MediaDITokens.MediaRepository]
+ })
+ export class MediaModule {}
+diff --git a/src/application/di/PostModule.ts b/src/application/di/PostModule.ts
+index 7815eaf..9fdc82b 100644
+--- a/src/application/di/PostModule.ts
++++ b/src/application/di/PostModule.ts
+@@ -92,5 +92,6 @@ const handlerProviders: Provider[] = [
+     ...useCaseProviders,
+     ...handlerProviders,
+   ]
++  , exports: [PostDITokens.PostRepository]
+ })
+ export class PostModule {}
+diff --git a/src/application/di/UserModule.ts b/src/application/di/UserModule.ts
+index a9571a9..39e7c51 100644
+--- a/src/application/di/UserModule.ts
++++ b/src/application/di/UserModule.ts
+@@ -1,8 +1,13 @@
+ import { UserController } from '@application/api/http-rest/controller/UserController';
++import { MediaModule } from '@application/di/MediaModule';
++import { PostModule } from '@application/di/PostModule';
++import { MediaDITokens } from '@core/domain/media/di/MediaDITokens';
++import { PostDITokens } from '@core/domain/post/di/PostDITokens';
+ import { UserDITokens } from '@core/domain/user/di/UserDITokens';
+ import { HandleGetUserPreviewQueryService } from '@core/service/user/handler/HandleGetUserPreviewQueryService';
+ import { CreateUserService } from '@core/service/user/usecase/CreateUserService';
+ import { GetUserService } from '@core/service/user/usecase/GetUserService';
++import { ExportUserDataService } from '@core/service/user/usecase/ExportUserDataService';
+ import { TypeOrmUserRepositoryAdapter } from '@infrastructure/adapter/persistence/typeorm/repository/user/TypeOrmUserRepositoryAdapter';
+ import { NestWrapperGetUserPreviewQueryHandler } from '@infrastructure/handler/user/NestWrapperGetUserPreviewQueryHandler';
+ import { Module, Provider } from '@nestjs/common';
+@@ -27,6 +32,7 @@ const useCaseProviders: Provider[] = [
+     useFactory: (userRepository) => new GetUserService(userRepository),
+     inject    : [UserDITokens.UserRepository]
+   },
++  { provide: UserDITokens.ExportUserDataUseCase, useFactory: (users, posts, media) => new ExportUserDataService(users, posts, media), inject: [UserDITokens.UserRepository, PostDITokens.PostRepository, MediaDITokens.MediaRepository] },
+ ];
+ 
+ const handlerProviders: Provider[] = [
+@@ -39,6 +45,7 @@ const handlerProviders: Provider[] = [
+ ];
+ 
+ @Module({
++  imports: [PostModule, MediaModule],
+   controllers: [
+     UserController
+   ],
+diff --git a/src/core/domain/user/di/UserDITokens.ts b/src/core/domain/user/di/UserDITokens.ts
+index 3ccb8fc..59dfdf6 100644
+--- a/src/core/domain/user/di/UserDITokens.ts
++++ b/src/core/domain/user/di/UserDITokens.ts
+@@ -4,6 +4,7 @@ export class UserDITokens {
+   
+   public static readonly CreateUserUseCase: unique symbol  = Symbol('CreateUserUseCase');
+   public static readonly GetUserUseCase: unique symbol     = Symbol('GetUserUseCase');
++  public static readonly ExportUserDataUseCase: unique symbol = Symbol('ExportUserDataUseCase');
+   
+   // Handlers
+   
+diff --git a/src/core/domain/user/port/usecase/ExportUserDataPort.ts b/src/core/domain/user/port/usecase/ExportUserDataPort.ts
+new file mode 100644
+index 0000000..639fe4b
+--- /dev/null
++++ b/src/core/domain/user/port/usecase/ExportUserDataPort.ts
+@@ -0,0 +1,2 @@
++import { PostStatus } from '@core/common/enums/PostEnums';
++export interface ExportUserDataPort { userId: string; status?: PostStatus; }
+diff --git a/src/core/domain/user/usecase/ExportUserDataUseCase.ts b/src/core/domain/user/usecase/ExportUserDataUseCase.ts
+new file mode 100644
+index 0000000..4357aa9
+--- /dev/null
++++ b/src/core/domain/user/usecase/ExportUserDataUseCase.ts
+@@ -0,0 +1,4 @@
++import { UseCase } from '@core/common/usecase/UseCase';
++import { ExportUserDataPort } from '@core/domain/user/port/usecase/ExportUserDataPort';
++import { UserExportDto } from '@core/domain/user/usecase/dto/UserExportDto';
++export interface ExportUserDataUseCase extends UseCase<ExportUserDataPort, UserExportDto> {}
+diff --git a/src/core/domain/user/usecase/dto/UserExportDto.ts b/src/core/domain/user/usecase/dto/UserExportDto.ts
+new file mode 100644
+index 0000000..ca39201
+--- /dev/null
++++ b/src/core/domain/user/usecase/dto/UserExportDto.ts
+@@ -0,0 +1,5 @@
++import { PostStatus } from '@core/common/enums/PostEnums';
++import { MediaType } from '@core/common/enums/MediaEnums';
++import { UserRole } from '@core/common/enums/UserEnums';
++import { Nullable } from '@core/common/type/CommonTypes';
++export type UserExportDto = { schemaVersion: 1; exportedAt: string; profile: {id:string;firstName:string;lastName:string;email:string;role:UserRole}; posts: Array<{id:string;title:string;content:Nullable<string>;status:PostStatus;imageId:Nullable<string>;createdAt:number;editedAt:Nullable<number>;publishedAt:Nullable<number>}>; media: Array<{id:string;name:string;type:MediaType;url:string;createdAt:number;editedAt:Nullable<number>}>; counts:{posts:number;media:number} };
+diff --git a/src/core/service/user/usecase/ExportUserDataService.ts b/src/core/service/user/usecase/ExportUserDataService.ts
+new file mode 100644
+index 0000000..d1c17c7
+--- /dev/null
++++ b/src/core/service/user/usecase/ExportUserDataService.ts
+@@ -0,0 +1,20 @@
++import { MediaRepositoryPort } from '@core/domain/media/port/persistence/MediaRepositoryPort';
++import { PostRepositoryPort } from '@core/domain/post/port/persistence/PostRepositoryPort';
++import { UserRepositoryPort } from '@core/domain/user/port/persistence/UserRepositoryPort';
++import { ExportUserDataPort } from '@core/domain/user/port/usecase/ExportUserDataPort';
++import { ExportUserDataUseCase } from '@core/domain/user/usecase/ExportUserDataUseCase';
++import { UserExportDto } from '@core/domain/user/usecase/dto/UserExportDto';
++import { Exception } from '@core/common/exception/Exception';
++import { Code } from '@core/common/code/Code';
++import { User } from '@core/domain/user/entity/User';
++import { PostStatus } from '@core/common/enums/PostEnums';
++export class ExportUserDataService implements ExportUserDataUseCase {
++  constructor(private readonly users: UserRepositoryPort, private readonly posts: PostRepositoryPort, private readonly media: MediaRepositoryPort) {}
++  public async execute(p: ExportUserDataPort): Promise<UserExportDto> {
++    const user: User | undefined = await this.users.findUser({id:p.userId});
++    if (!user) throw Exception.new({code: Code.ENTITY_NOT_FOUND_ERROR});
++    const [posts, media] = await Promise.all([this.posts.findPosts({ownerId:user.getId(),status:p.status}),this.media.findMedias({ownerId:user.getId()})]);
++    posts.sort((a,b)=>a.getCreatedAt().getTime()-b.getCreatedAt().getTime()||a.getId().localeCompare(b.getId())); media.sort((a,b)=>a.getCreatedAt().getTime()-b.getCreatedAt().getTime()||a.getId().localeCompare(b.getId()));
++    return {schemaVersion:1,exportedAt:new Date().toISOString(),profile:{id:user.getId(),firstName:user.getFirstName(),lastName:user.getLastName(),email:user.getEmail(),role:user.getRole()},posts:posts.map(x=>({id:x.getId(),title:x.getTitle(),content:x.getContent(),status:x.getStatus() as PostStatus,imageId:x.getImage()?.getId()||null,createdAt:x.getCreatedAt().getTime(),editedAt:x.getEditedAt()?.getTime()||null,publishedAt:x.getPublishedAt()?.getTime()||null})),media:media.map(x=>({id:x.getId(),name:x.getName(),type:x.getType(),url:x.getMetadata().relativePath,createdAt:x.getCreatedAt().getTime(),editedAt:x.getEditedAt()?.getTime()||null})),counts:{posts:posts.length,media:media.length}};
++  }
++}
+diff --git a/src/infrastructure/adapter/usecase/user/ExportUserDataAdapter.ts b/src/infrastructure/adapter/usecase/user/ExportUserDataAdapter.ts
+new file mode 100644
+index 0000000..f00415a
+--- /dev/null
++++ b/src/infrastructure/adapter/usecase/user/ExportUserDataAdapter.ts
+@@ -0,0 +1,11 @@
++import { PostStatus } from '@core/common/enums/PostEnums';
++import { UseCaseValidatableAdapter } from '@core/common/adapter/usecase/UseCaseValidatableAdapter';
++import { ExportUserDataPort } from '@core/domain/user/port/usecase/ExportUserDataPort';
++import { Exclude, Expose, plainToClass } from 'class-transformer';
++import { IsEnum, IsOptional } from 'class-validator';
++@Exclude()
++export class ExportUserDataAdapter extends UseCaseValidatableAdapter implements ExportUserDataPort {
++  @Expose() public userId: string;
++  @Expose() @IsOptional() @IsEnum(PostStatus) public status?: PostStatus;
++  public static async new(payload: ExportUserDataPort): Promise<ExportUserDataAdapter> { const adapter: ExportUserDataAdapter = plainToClass(ExportUserDataAdapter, payload); await adapter.validate(); return adapter; }
++}

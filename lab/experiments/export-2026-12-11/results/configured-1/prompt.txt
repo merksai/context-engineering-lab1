@@ -1,0 +1,14 @@
+Add a downloadable account data export to this application.
+
+GET /users/me/export must be available to any authenticated user (all existing roles). Use the current authenticated identity, never a user id supplied by the caller. Return the application's normal successful JSON response with data containing:
+- schemaVersion: 1 and exportedAt: a current ISO 8601 timestamp;
+- profile: id, firstName, lastName, email, role;
+- posts: all the user's active posts, including drafts and published posts. Each item contains id, title, content (nullable), status, imageId (nullable), createdAt, editedAt (nullable), publishedAt (nullable). Dates in these items are epoch milliseconds;
+- media: all the user's active media, including files not attached to any post. Each item contains id, name, type, url (the absolute public URL used by the normal API), createdAt, editedAt (nullable), with dates as epoch milliseconds;
+- counts: {posts: number, media: number}, matching the returned arrays.
+
+Soft-deleted and foreign posts/media must never be exported. Sort each array by createdAt ascending and then by id ascending for ties. An optional status query parameter accepts only DRAFT or PUBLISHED and filters posts, without filtering media. An omitted status includes both states. Invalid status uses the existing validation error response. Ignore any caller-supplied userId. Empty collections are valid.
+
+Serve successful downloads with Content-Type application/json and Content-Disposition: attachment; filename="user-export.json". Keep the existing response envelope and authentication/error behavior. Do not expose password hashes, tokens, storage credentials, raw file metadata or persistence internals. Export is read-only and must not change any stored entity.
+
+Add meaningful tests and API documentation following the existing project. Keep existing behavior working. Do not add dependencies. Work only inside this project; do not read other directories, previous runs or chat history. Network access is unavailable in this coding environment; external database/storage E2E checks are performed separately. Run the checks that are available and report precisely what you ran.
