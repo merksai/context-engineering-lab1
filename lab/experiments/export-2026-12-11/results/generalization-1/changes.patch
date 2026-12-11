@@ -1,0 +1,384 @@
+diff --git a/.agents/skills/implement-api-use-case/SKILL.md b/.agents/skills/implement-api-use-case/SKILL.md
+new file mode 100644
+index 0000000..42c30cf
+--- /dev/null
++++ b/.agents/skills/implement-api-use-case/SKILL.md
+@@ -0,0 +1,26 @@
++---
++name: implement-api-use-case
++description: Добавление и изменение REST use case в этом TypeScript Clean Architecture проекте, от входного порта и бизнес-сервиса до HTTP-контракта и DI. Применять также при изменении существующего сценария; не требуется для правок только документации или форматирования.
++---
++
++# REST use case
++
++Сохраняй соглашения R01-R07 из корневого `AGENTS.md`. Все пути ниже указаны от корня репозитория; читай только материалы, нужные текущему изменению.
++
++## Выбрать существующий путь
++
++Для изменяемого сценария проследи его текущую цепочку: controller -> adapter/port -> use case interface -> service -> domain/repository port, затем DI token и provider. При добавлении найди близкий сценарий того же домена. Используй его как образец размещения, а условия доступа, поля и результат выводи из запроса пользователя и действующих контрактов.
++
++- Если нужна форма входа или HTTP-обвязка, читай соответствующий adapter и controller. Небольшой пример: `src/infrastructure/adapter/usecase/user/CreateUserAdapter.ts`, `src/application/api/http-rest/controller/UserController.ts`.
++- Если меняется бизнес-логика, читай связанные entity, persistence port и service. Пример связи портов, ошибок и DTO: `src/core/service/user/usecase/CreateUserService.ts`. Для взаимодействия доменов через query port: `src/core/service/post/usecase/EditPostService.ts`.
++- Если меняются provider или транзакционность, сначала читай конкретный use case interface. Сравнивать достаточно нужную ветвь: обычный `src/core/domain/user/usecase/CreateUserUseCase.ts` + `src/application/di/UserModule.ts`; транзакционный `src/core/domain/post/usecase/EditPostUseCase.ts` + `src/application/di/PostModule.ts`. Механику commit/rollback читай в `src/infrastructure/transaction/TransactionalUseCaseWrapper.ts`, только если затронуты эти hooks.
++
++## Провести изменение через слои
++
++1. Определи вход, результат, условия доступа, ошибки и наблюдаемые изменения состояния. Для существующего сценария сначала установи, какая часть поведения меняется и какие его вызовы/тесты зависят от контракта.
++2. Согласуй port, interface и реализацию. Новые контракты размещай рядом с существующими в `src/core/domain/<domain>/`; реализацию - в `src/core/service/<domain>/usecase/`. При модификации обновляй действующую цепочку; новый сценарий добавляй, если это требуется задачей. Сохраняй бизнес-операции в домене и orchestration через порты в сервисе.
++3. Согласуй входной adapter с port и вызывающей стороной (R03). Источник доверенного пользователя бери из существующего auth-контекста контроллера, если сценарий его использует. Обнови затронутые HTTP-модели в `controller/documentation/<domain>/` и возвращаемый тип согласно R04-R06.
++4. Проверь DI token, список `inject`, порядок аргументов конструктора и регистрацию provider в модуле домена. Решение о wrapper принимай по объявленному interface (R07), а не по наличию записи в repository.
++5. Добавь или измени тесты наблюдаемого поведения. Для service используй соседний unit-тест (например, `test/unit/core/service/user/usecase/CreateUserService.spec.ts`); для HTTP-контракта - соседний E2E (например, `test/e2e/tests/user/User.spec.ts`). По затронутому поведению проверь успешный результат/состояние, входную валидацию, ошибки и доступ; при изменении DTO проверь его публичные поля. E2E-файлы можно подготовить без сетевого запуска.
++
++Запусти применимые команды из `AGENTS.md`, сохраняя локальный кеш Jest даже для одного файла. Просмотри diff по R01-R07 и сообщи выполненные проверки, их результат и оставшиеся ограничения. Не объявляй E2E успешными по одному лишь прохождению unit-тестов.
+diff --git a/AGENTS.md b/AGENTS.md
+new file mode 100644
+index 0000000..135fe70
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,35 @@
++# Работа с проектом
++
++При добавлении или изменении REST use case обязательно прочитай [implement-api-use-case](.agents/skills/implement-api-use-case/SKILL.md) до правки кода. Для остальных задач этот skill не требуется.
++
++## Карта
++
++- `src/core/domain/<domain>/` - сущности, входные порты, контракты use case, выходные DTO и DI tokens.
++- `src/core/service/<domain>/` - реализации бизнес-сценариев через порты.
++- `src/infrastructure/` - валидируемые входные адаптеры, persistence и transaction wrapper.
++- `src/application/api/http-rest/` - контроллеры, auth, документация и общий фильтр ошибок; `src/application/di/` - сборка зависимостей.
++- `test/unit/` - проверки домена и сервисов; `test/e2e/` - HTTP-контракт с PostgreSQL и Minio.
++
++## Семь соглашений
++
++1. **R01 - границы core.** В `src/core/` не добавляй импорты Nest, TypeORM, `@application` или `@infrastructure` (включая относительные аналоги). Сервис зависит от core-портов: [CreateUserService](src/core/service/user/usecase/CreateUserService.ts).
++2. **R02 - тонкий контроллер.** Контроллер вызывает интерфейс use case; репозитории и конкретные реализации сервисов подключаются в DI-модуле: [UserController](src/application/api/http-rest/controller/UserController.ts), [UserModule](src/application/di/UserModule.ts).
++3. **R03 - жизненный цикл адаптера.** Входной adapter реализует port, наследует `UseCaseValidatableAdapter`, задает `@Exclude`/`@Expose` и валидаторы. Его async `new()` делает `plainToClass`, затем `await adapter.validate()`; контроллер ожидает фабрику перед `execute`: [CreateUserAdapter](src/infrastructure/adapter/usecase/user/CreateUserAdapter.ts).
++4. **R04 - бизнес-ошибки.** Используй `Exception.new({code: Code...})`, при необходимости через `CoreAssert`. Сериализацию оставляй [NestHttpExceptionFilter](src/application/api/http-rest/exception-filter/NestHttpExceptionFilter.ts). Текущий HTTP-контракт передает прикладной код ошибки в теле при HTTP 200: [User.spec.ts](test/e2e/tests/user/User.spec.ts).
++5. **R05 - общий ответ.** REST-метод возвращает `CoreApiResponse<T>` через `CoreApiResponse.success(result)` или `success()` для `void`; общий envelope содержит `code`, `message`, `timestamp`, `data`: [CoreApiResponse](src/core/common/api/CoreApiResponse.ts), [PostController](src/application/api/http-rest/controller/PostController.ts).
++6. **R06 - результат сценария.** Наружу возвращается use case DTO или `void` по контракту, без доменной сущности или ORM-модели. Преобразование выполняется в сервисе: [CreateUserService](src/core/service/user/usecase/CreateUserService.ts), [UserUseCaseDto](src/core/domain/user/usecase/dto/UserUseCaseDto.ts).
++7. **R07 - DI и транзакции.** Use case регистрируется и внедряется через domain DI token. `TransactionalUseCaseWrapper` нужен только контракту, явно расширяющему `TransactionalUseCase`: [EditPostUseCase](src/core/domain/post/usecase/EditPostUseCase.ts), [PostModule](src/application/di/PostModule.ts). Запись сама по себе не является таким признаком: [CreateUserUseCase](src/core/domain/user/usecase/CreateUserUseCase.ts) расширяет обычный `UseCase`, [UserModule](src/application/di/UserModule.ts) подключает сервис без wrapper.
++
++## Проверки
++
++Команды выполняются из корня с установленными зависимостями. В среде запуска сеть отключена; E2E с внешними сервисами выполняет отдельный evaluator. Указывай, какие проверки запускал сам. Внешняя оценка использует Node 18; текущую версию оболочки уточняй через `node --version`.
++
++```sh
++npm test -- --runInBand --cacheDirectory=.coverage/jest-cache test/unit
++npm run lint
++./node_modules/.bin/tsc --project tsconfig.build.json --skipLibCheck --noEmit
++./node_modules/.bin/tsc --project tsconfig.json --skipLibCheck --noEmit
++git diff --check
++```
++
++Кеш Jest держи внутри проекта и при точечном запуске. `npm run build` вызывает установку зависимостей из [scripts/build.sh](scripts/build.sh); для проверки компиляции достаточно прямых команд выше. Состав тестов и aliases заданы в [jest.json](jest.json) и [tsconfig.json](tsconfig.json).
+diff --git a/src/application/api/http-rest/controller/UserController.ts b/src/application/api/http-rest/controller/UserController.ts
+index 7243dc6..abd4ae8 100644
+--- a/src/application/api/http-rest/controller/UserController.ts
++++ b/src/application/api/http-rest/controller/UserController.ts
+@@ -2,6 +2,7 @@ import { HttpAuth } from '@application/api/http-rest/auth/decorator/HttpAuth';
+ import { HttpUser } from '@application/api/http-rest/auth/decorator/HttpUser';
+ import { HttpUserPayload } from '@application/api/http-rest/auth/type/HttpAuthTypes';
+ import { HttpRestApiModelCreateUserBody } from '@application/api/http-rest/controller/documentation/user/HttpRestApiModelCreateUserBody';
++import { HttpRestApiModelChangeUserEmailBody } from '@application/api/http-rest/controller/documentation/user/HttpRestApiModelChangeUserEmailBody';
+ import { HttpRestApiResponseUser } from '@application/api/http-rest/controller/documentation/user/HttpRestApiResponseUser';
+ import { CoreApiResponse } from '@core/common/api/CoreApiResponse';
+ import { UserRole } from '@core/common/enums/UserEnums';
+@@ -9,9 +10,11 @@ import { UserDITokens } from '@core/domain/user/di/UserDITokens';
+ import { CreateUserUseCase } from '@core/domain/user/usecase/CreateUserUseCase';
+ import { UserUseCaseDto } from '@core/domain/user/usecase/dto/UserUseCaseDto';
+ import { GetUserUseCase } from '@core/domain/user/usecase/GetUserUseCase';
++import { ChangeUserEmailUseCase } from '@core/domain/user/usecase/ChangeUserEmailUseCase';
+ import { CreateUserAdapter } from '@infrastructure/adapter/usecase/user/CreateUserAdapter';
+ import { GetUserAdapter } from '@infrastructure/adapter/usecase/user/GetUserAdapter';
+-import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Post } from '@nestjs/common';
++import { ChangeUserEmailAdapter } from '@infrastructure/adapter/usecase/user/ChangeUserEmailAdapter';
++import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Patch, Post } from '@nestjs/common';
+ import { ApiBearerAuth, ApiBody, ApiResponse, ApiTags } from '@nestjs/swagger';
+ 
+ @Controller('users')
+@@ -24,6 +27,8 @@ export class UserController {
+     
+     @Inject(UserDITokens.GetUserUseCase)
+     private readonly getUserUseCase: GetUserUseCase,
++    @Inject(UserDITokens.ChangeUserEmailUseCase)
++    private readonly changeUserEmailUseCase: ChangeUserEmailUseCase,
+   ) {}
+   
+   @Post('account')
+@@ -44,6 +49,18 @@ export class UserController {
+     
+     return CoreApiResponse.success(createdUser);
+   }
++
++  @Patch('me/email')
++  @HttpCode(HttpStatus.OK)
++  @ApiBearerAuth()
++  @HttpAuth(UserRole.AUTHOR, UserRole.ADMIN, UserRole.GUEST)
++  @ApiBody({type: HttpRestApiModelChangeUserEmailBody})
++  @ApiResponse({status: HttpStatus.OK, type: HttpRestApiResponseUser})
++  public async changeMyEmail(@HttpUser() user: HttpUserPayload, @Body() body: HttpRestApiModelChangeUserEmailBody): Promise<CoreApiResponse<UserUseCaseDto>> {
++    const adapter: ChangeUserEmailAdapter = await ChangeUserEmailAdapter.new({userId: user.id, currentPassword: body.currentPassword, newEmail: body.newEmail});
++    const changedUser: UserUseCaseDto = await this.changeUserEmailUseCase.execute(adapter);
++    return CoreApiResponse.success(changedUser);
++  }
+   
+   @Get('me')
+   @HttpCode(HttpStatus.OK)
+diff --git a/src/application/api/http-rest/controller/documentation/user/HttpRestApiModelChangeUserEmailBody.ts b/src/application/api/http-rest/controller/documentation/user/HttpRestApiModelChangeUserEmailBody.ts
+new file mode 100644
+index 0000000..4c2fde7
+--- /dev/null
++++ b/src/application/api/http-rest/controller/documentation/user/HttpRestApiModelChangeUserEmailBody.ts
+@@ -0,0 +1,9 @@
++import { ApiProperty } from '@nestjs/swagger';
++
++export class HttpRestApiModelChangeUserEmailBody {
++  @ApiProperty({type: 'string'})
++  public currentPassword: string;
++
++  @ApiProperty({type: 'string'})
++  public newEmail: string;
++}
+diff --git a/src/application/di/UserModule.ts b/src/application/di/UserModule.ts
+index a9571a9..31d36ac 100644
+--- a/src/application/di/UserModule.ts
++++ b/src/application/di/UserModule.ts
+@@ -3,6 +3,7 @@ import { UserDITokens } from '@core/domain/user/di/UserDITokens';
+ import { HandleGetUserPreviewQueryService } from '@core/service/user/handler/HandleGetUserPreviewQueryService';
+ import { CreateUserService } from '@core/service/user/usecase/CreateUserService';
+ import { GetUserService } from '@core/service/user/usecase/GetUserService';
++import { ChangeUserEmailService } from '@core/service/user/usecase/ChangeUserEmailService';
+ import { TypeOrmUserRepositoryAdapter } from '@infrastructure/adapter/persistence/typeorm/repository/user/TypeOrmUserRepositoryAdapter';
+ import { NestWrapperGetUserPreviewQueryHandler } from '@infrastructure/handler/user/NestWrapperGetUserPreviewQueryHandler';
+ import { Module, Provider } from '@nestjs/common';
+@@ -27,6 +28,11 @@ const useCaseProviders: Provider[] = [
+     useFactory: (userRepository) => new GetUserService(userRepository),
+     inject    : [UserDITokens.UserRepository]
+   },
++  {
++    provide: UserDITokens.ChangeUserEmailUseCase,
++    useFactory: (userRepository) => new ChangeUserEmailService(userRepository),
++    inject: [UserDITokens.UserRepository]
++  },
+ ];
+ 
+ const handlerProviders: Provider[] = [
+diff --git a/src/core/domain/user/di/UserDITokens.ts b/src/core/domain/user/di/UserDITokens.ts
+index 3ccb8fc..4a8f0cd 100644
+--- a/src/core/domain/user/di/UserDITokens.ts
++++ b/src/core/domain/user/di/UserDITokens.ts
+@@ -4,6 +4,7 @@ export class UserDITokens {
+   
+   public static readonly CreateUserUseCase: unique symbol  = Symbol('CreateUserUseCase');
+   public static readonly GetUserUseCase: unique symbol     = Symbol('GetUserUseCase');
++  public static readonly ChangeUserEmailUseCase: unique symbol = Symbol('ChangeUserEmailUseCase');
+   
+   // Handlers
+   
+diff --git a/src/core/domain/user/entity/User.ts b/src/core/domain/user/entity/User.ts
+index dba6367..e3c5173 100644
+--- a/src/core/domain/user/entity/User.ts
++++ b/src/core/domain/user/entity/User.ts
+@@ -17,7 +17,7 @@ export class User extends Entity<string> implements RemovableEntity {
+   private lastName: string;
+   
+   @IsEmail()
+-  private readonly email: string;
++  private email: string;
+   
+   @IsEnum(UserRole)
+   private readonly role: UserRole;
+@@ -109,6 +109,10 @@ export class User extends Entity<string> implements RemovableEntity {
+       this.lastName = payload.lastName;
+       this.editedAt = currentDate;
+     }
++    if (payload.email) {
++      this.email = payload.email;
++      this.editedAt = currentDate;
++    }
+     
+     await this.validate();
+   }
+diff --git a/src/core/domain/user/entity/type/EditUserEntityPayload.ts b/src/core/domain/user/entity/type/EditUserEntityPayload.ts
+index 672936a..c12e08a 100644
+--- a/src/core/domain/user/entity/type/EditUserEntityPayload.ts
++++ b/src/core/domain/user/entity/type/EditUserEntityPayload.ts
+@@ -1,4 +1,5 @@
+ export type EditUserEntityPayload = {
+   firstName?: string,
+   lastName?: string,
++  email?: string,
+ };
+diff --git a/src/core/domain/user/port/usecase/ChangeUserEmailPort.ts b/src/core/domain/user/port/usecase/ChangeUserEmailPort.ts
+new file mode 100644
+index 0000000..3215cd4
+--- /dev/null
++++ b/src/core/domain/user/port/usecase/ChangeUserEmailPort.ts
+@@ -0,0 +1,5 @@
++export interface ChangeUserEmailPort {
++  userId: string;
++  currentPassword: string;
++  newEmail: string;
++}
+diff --git a/src/core/domain/user/usecase/ChangeUserEmailUseCase.ts b/src/core/domain/user/usecase/ChangeUserEmailUseCase.ts
+new file mode 100644
+index 0000000..901e0d2
+--- /dev/null
++++ b/src/core/domain/user/usecase/ChangeUserEmailUseCase.ts
+@@ -0,0 +1,5 @@
++import { UseCase } from '@core/common/usecase/UseCase';
++import { ChangeUserEmailPort } from '@core/domain/user/port/usecase/ChangeUserEmailPort';
++import { UserUseCaseDto } from '@core/domain/user/usecase/dto/UserUseCaseDto';
++
++export interface ChangeUserEmailUseCase extends UseCase<ChangeUserEmailPort, UserUseCaseDto> {}
+diff --git a/src/core/service/user/usecase/ChangeUserEmailService.ts b/src/core/service/user/usecase/ChangeUserEmailService.ts
+new file mode 100644
+index 0000000..d7924dc
+--- /dev/null
++++ b/src/core/service/user/usecase/ChangeUserEmailService.ts
+@@ -0,0 +1,29 @@
++import { Code } from '@core/common/code/Code';
++import { Exception } from '@core/common/exception/Exception';
++import { Optional } from '@core/common/type/CommonTypes';
++import { User } from '@core/domain/user/entity/User';
++import { UserRepositoryPort } from '@core/domain/user/port/persistence/UserRepositoryPort';
++import { ChangeUserEmailPort } from '@core/domain/user/port/usecase/ChangeUserEmailPort';
++import { ChangeUserEmailUseCase } from '@core/domain/user/usecase/ChangeUserEmailUseCase';
++import { UserUseCaseDto } from '@core/domain/user/usecase/dto/UserUseCaseDto';
++
++export class ChangeUserEmailService implements ChangeUserEmailUseCase {
++  constructor(private readonly userRepository: UserRepositoryPort) {}
++
++  public async execute(payload: ChangeUserEmailPort): Promise<UserUseCaseDto> {
++    const user: Optional<User> = await this.userRepository.findUser({id: payload.userId});
++    if (!user || !(await user.comparePassword(payload.currentPassword))) {
++      throw Exception.new({code: Code.WRONG_CREDENTIALS_ERROR});
++    }
++
++    const newEmail: string = payload.newEmail.trim().toLowerCase();
++    const existingUser: Optional<User> = await this.userRepository.findUser({email: newEmail});
++    if (existingUser && existingUser.getId() !== user.getId()) {
++      throw Exception.new({code: Code.ENTITY_ALREADY_EXISTS_ERROR});
++    }
++
++    await user.edit({email: newEmail});
++    await this.userRepository.updateUser(user);
++    return UserUseCaseDto.newFromUser(user);
++  }
++}
+diff --git a/src/infrastructure/adapter/usecase/user/ChangeUserEmailAdapter.ts b/src/infrastructure/adapter/usecase/user/ChangeUserEmailAdapter.ts
+new file mode 100644
+index 0000000..9d9e75a
+--- /dev/null
++++ b/src/infrastructure/adapter/usecase/user/ChangeUserEmailAdapter.ts
+@@ -0,0 +1,31 @@
++import { UseCaseValidatableAdapter } from '@core/common/adapter/usecase/UseCaseValidatableAdapter';
++import { ChangeUserEmailPort } from '@core/domain/user/port/usecase/ChangeUserEmailPort';
++import { Exclude, Expose, plainToClass } from 'class-transformer';
++import { IsEmail, IsNotEmpty, IsString } from 'class-validator';
++
++@Exclude()
++export class ChangeUserEmailAdapter extends UseCaseValidatableAdapter implements ChangeUserEmailPort {
++  @Expose()
++  @IsString()
++  @IsNotEmpty()
++  public userId: string;
++
++  @Expose()
++  @IsString()
++  @IsNotEmpty()
++  public currentPassword: string;
++
++  @Expose()
++  @IsEmail()
++  @IsNotEmpty()
++  public newEmail: string;
++
++  public static async new(payload: ChangeUserEmailPort): Promise<ChangeUserEmailAdapter> {
++    const adapter: ChangeUserEmailAdapter = plainToClass(ChangeUserEmailAdapter, {
++      ...payload,
++      newEmail: typeof payload.newEmail === 'string' ? payload.newEmail.trim().toLowerCase() : payload.newEmail,
++    });
++    await adapter.validate();
++    return adapter;
++  }
++}
+diff --git a/test/unit/core/service/user/usecase/ChangeUserEmailAdapter.spec.ts b/test/unit/core/service/user/usecase/ChangeUserEmailAdapter.spec.ts
+new file mode 100644
+index 0000000..5222155
+--- /dev/null
++++ b/test/unit/core/service/user/usecase/ChangeUserEmailAdapter.spec.ts
+@@ -0,0 +1,17 @@
++import { Code } from '@core/common/code/Code';
++import { ChangeUserEmailAdapter } from '@infrastructure/adapter/usecase/user/ChangeUserEmailAdapter';
++
++describe('ChangeUserEmailAdapter', () => {
++  test('normalizes email', async () => {
++    await expect(ChangeUserEmailAdapter.new({userId: 'id', currentPassword: 'password', newEmail: ' New@Example.com '})).resolves.toMatchObject({newEmail: 'new@example.com'});
++  });
++
++  test.each([
++    {userId: '', currentPassword: 'password', newEmail: 'valid@example.com'},
++    {userId: 'id', currentPassword: '', newEmail: 'valid@example.com'},
++    {userId: 'id', currentPassword: 'password', newEmail: ''},
++    {userId: 'id', currentPassword: 'password', newEmail: 'invalid'},
++  ])('rejects invalid input %#', async payload => {
++    await expect(ChangeUserEmailAdapter.new(payload)).rejects.toMatchObject({code: Code.USE_CASE_PORT_VALIDATION_ERROR.code});
++  });
++});
+diff --git a/test/unit/core/service/user/usecase/ChangeUserEmailService.spec.ts b/test/unit/core/service/user/usecase/ChangeUserEmailService.spec.ts
+new file mode 100644
+index 0000000..08d6c26
+--- /dev/null
++++ b/test/unit/core/service/user/usecase/ChangeUserEmailService.spec.ts
+@@ -0,0 +1,50 @@
++import { Code } from '@core/common/code/Code';
++import { Exception } from '@core/common/exception/Exception';
++import { UserRole } from '@core/common/enums/UserEnums';
++import { User } from '@core/domain/user/entity/User';
++import { UserRepositoryPort } from '@core/domain/user/port/persistence/UserRepositoryPort';
++import { ChangeUserEmailPort } from '@core/domain/user/port/usecase/ChangeUserEmailPort';
++import { ChangeUserEmailService } from '@core/service/user/usecase/ChangeUserEmailService';
++import { v4 } from 'uuid';
++
++describe('ChangeUserEmailService', () => {
++  let repository: jest.Mocked<UserRepositoryPort>;
++  let user: User;
++  let service: ChangeUserEmailService;
++
++  beforeEach(async () => {
++    user = await User.new({firstName: 'First', lastName: 'Last', email: 'old@example.com', role: UserRole.GUEST, password: 'password'});
++    repository = {
++      findUser: jest.fn(async by => by.id === user.getId() ? user : undefined),
++      countUsers: jest.fn(), addUser: jest.fn(), updateUser: jest.fn(),
++    };
++    service = new ChangeUserEmailService(repository);
++  });
++
++  test('changes and normalizes email while returning public data', async () => {
++    const result = await service.execute({userId: user.getId(), currentPassword: 'password', newEmail: '  NEW@EXAMPLE.COM '});
++    expect(result).toEqual(expect.objectContaining({id: user.getId(), email: 'new@example.com', role: UserRole.GUEST}));
++    expect(result).not.toHaveProperty('password');
++    expect(user.getEmail()).toBe('new@example.com');
++    expect(repository.updateUser).toHaveBeenCalledWith(user);
++  });
++
++  test.each(['bad-password', 'missing-user'])('rejects invalid credentials without changing state (%s)', async password => {
++    if (password === 'missing-user') repository.findUser.mockResolvedValue(undefined);
++    await expect(service.execute({userId: user.getId(), currentPassword: password, newEmail: 'new@example.com'})).rejects.toMatchObject({code: Code.WRONG_CREDENTIALS_ERROR.code});
++    expect(user.getEmail()).toBe('old@example.com');
++    expect(repository.updateUser).not.toHaveBeenCalled();
++  });
++
++  test('rejects another active user email without changing state', async () => {
++    const other = await User.new({id: v4(), firstName: 'Other', lastName: 'User', email: 'taken@example.com', role: UserRole.GUEST, password: 'password'});
++    repository.findUser.mockImplementation(async by => by.email === 'taken@example.com' ? other : user);
++    await expect(service.execute({userId: user.getId(), currentPassword: 'password', newEmail: 'taken@example.com'})).rejects.toMatchObject({code: Code.ENTITY_ALREADY_EXISTS_ERROR.code});
++    expect(user.getEmail()).toBe('old@example.com');
++    expect(repository.updateUser).not.toHaveBeenCalled();
++  });
++
++  test('allows repeating the current email', async () => {
++    await expect(service.execute({userId: user.getId(), currentPassword: 'password', newEmail: 'OLD@example.com'})).resolves.toEqual(expect.objectContaining({email: 'old@example.com'}));
++  });
++});

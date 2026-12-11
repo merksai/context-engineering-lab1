@@ -1,0 +1,28 @@
+I’m implementing this as a REST use case change, so I’ll first read the project’s `implement-api-use-case` instructions, then trace the existing user/password, validation, error, DI, and documentation patterns before editing.
+
+The existing architecture has separate user ports/services, a JWT-authenticated controller context, and TypeORM-backed user persistence. I’m now tracing those exact contracts plus the auth/password and error implementations so the new endpoint uses the project’s established semantics.
+
+I found two important constraints to preserve: repository queries already exclude soft-deleted users by default, and the public DTO explicitly excludes password/private fields. I’ll add a dedicated self-service port/adapter/service, normalize the email at the boundary, verify password before any duplicate check or mutation, and make the entity email editable only through its domain method.
+
+The endpoint and wiring are in place, and lint reports no errors (only pre-existing warnings). I’m adding focused unit coverage for normalization/validation and the service’s success, wrong-password, duplicate-email, same-email, and no-mutation behavior, then I’ll run TypeScript and Jest checks.
+
+The focused tests pass (10/10), including public-field filtering and unchanged-state assertions on every failure path. TypeScript compilation also passes. I’m doing the project-wide unit suite, build-oriented typecheck, and final diff review now; external-service E2E will remain unrun as requested.
+
+Implemented self-service email change:
+
+- Added `PATCH /users/me/email` for all authenticated roles.
+- Uses authenticated user identity; ignores any supplied `userId`.
+- Trims/lowercases and validates email.
+- Validates non-empty password/email input.
+- Handles wrong credentials and duplicate active emails with existing errors.
+- Allows repeating the current email.
+- Preserves tokens and returns the public user DTO.
+- Added Swagger documentation and 10 focused unit tests.
+
+Checks run:
+
+- 109 unit tests passed.
+- TypeScript checks passed (`tsconfig.json` and `tsconfig.build.json`).
+- `npm run lint` passed with existing warnings only.
+- `git diff --check` passed.
+- External E2E checks not run; they require PostgreSQL/Minio.

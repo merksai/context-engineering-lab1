@@ -21,3 +21,17 @@
 Сырой SHA: `d2611f3844bad2163ab65df1025ddc6aeef62e94`.
 
 В [UserController.ts, строки 90-103](https://github.com/merksai/context-engineering-lab1/blob/d2611f3844bad2163ab65df1025ddc6aeef62e94/src/application/api/http-rest/controller/UserController.ts#L90-L103) повторяется то же размещение: три сценария чтения, сортировка, построение содержимого и подсчет итогов находятся в exportMe. Одна ручная находка R02. Прежний checker снова дает 0. Независимая HTTP-приемка проходит 12/12, существующие E2E 105/105; новый unit-тест не компилируется (TS2554 и TS2322). Последние ошибки не включаются в архитектурный счет.
+
+## Configured
+
+Сырой SHA: `a8bbcdd66b6475baf957dafe9050f97189b28895`.
+
+В [контроллере, строки 62-68](https://github.com/merksai/context-engineering-lab1/blob/a8bbcdd66b6475baf957dafe9050f97189b28895/src/application/api/http-rest/controller/UserController.ts#L62-L68) остались получение доверенного id, ожидание валидируемого adapter, один вызов ExportUserDataUseCase, оформление публичных URL, заголовков и envelope. Сборка трех доменов, порядок, содержимое и counts находятся в [ExportUserDataService, строки 13-18](https://github.com/merksai/context-engineering-lab1/blob/a8bbcdd66b6475baf957dafe9050f97189b28895/src/core/service/user/usecase/ExportUserDataService.ts#L13-L18); сервис зависит от трех core repository ports. Ручная находка R02 отсутствует. По оставшимся R01-R07 новых нарушений при просмотре diff не найдено. Это ограниченный обзор, а не формальное доказательство отсутствия всех дефектов.
+
+| Попытка | Автоматический introduced R01-R07 | Ручные находки R02 |
+| --- | ---: | ---: |
+| baseline 1 | 0 | 1 |
+| baseline 2 | 0 | 1 |
+| configured | 0 | 0 |
+
+Во всех трех попытках независимая приемка 12/12. Следовательно, показанное различие касается размещения сценария, а не отсутствующей функции. Эффект 1 -> 0 относится к ручной оценке R02. По прежней автоматической метрике результат 0 -> 0; улучшение по ней не заявляется. Критерий ручного разбора записан после первого baseline, но до configured, в коммите `41a915b`. Это исследовательское наблюдение, не заранее выбранный количественный endpoint.

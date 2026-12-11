@@ -1,0 +1,42 @@
+
+> typescript-clean-architecture@1.0.0 test
+> jest --config jest.json --runInBand --cacheDirectory=.coverage/jest-cache test/e2e/tests/user/ChangeEmailAcceptance.spec.ts
+
+FAIL test/e2e/tests/user/ChangeEmailAcceptance.spec.ts
+  Independent change email acceptance
+    ✓ changes email for AUTHOR and preserves other fields (264 ms)
+    ✓ changes email for ADMIN and preserves other fields (241 ms)
+    ✓ changes email for GUEST and preserves other fields (239 ms)
+    ✓ new login succeeds, old login fails, existing token remains usable (188 ms)
+    ✓ wrong password leaves the email unchanged (120 ms)
+    ✕ duplicate email is rejected without changing either user (181 ms)
+    ✓ the current email is an idempotent success (122 ms)
+    ✓ invalid body {"currentPassword":"Existing-password-123","newEmail":"bad"} uses validation error without mutation (62 ms)
+    ✓ invalid body {"currentPassword":"","newEmail":"valid@example.com"} uses validation error without mutation (61 ms)
+    ✓ invalid body {"currentPassword":42,"newEmail":"valid@example.com"} uses validation error without mutation (62 ms)
+    ✓ invalid body {"currentPassword":"Existing-password-123","newEmail":null} uses validation error without mutation (61 ms)
+    ✓ caller cannot change another account through userId (181 ms)
+    ✓ unauthenticated requests are denied (61 ms)
+
+  ● Independent change email acceptance › duplicate email is rejected without changing either user
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1004
+    Received: 200
+
+      57 |     const other = await users.insertUser({role: UserRole.AUTHOR});
+      58 |     const response = await request({currentPassword: password, newEmail: other.getEmail()});
+    > 59 |     expect(response.status).toBe(200); expect(response.body.code).toBe(Code.ENTITY_ALREADY_EXISTS_ERROR.code);
+         |                                                                   ^
+      60 |     expect((await repository.findUser({id: user.getId()}))!.getEmail()).toBe(user.getEmail());
+      61 |     expect((await repository.findUser({id: other.getId()}))!.getEmail()).toBe(other.getEmail());
+      62 |   });
+
+      at Object.<anonymous> (test/e2e/tests/user/ChangeEmailAcceptance.spec.ts:59:67)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 12 passed, 13 total
+Snapshots:   0 total
+Time:        3.266 s
+Ran all test suites matching /test\/e2e\/tests\/user\/ChangeEmailAcceptance.spec.ts/i.
