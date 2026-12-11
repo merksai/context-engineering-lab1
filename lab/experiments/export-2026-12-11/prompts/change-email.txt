@@ -1,0 +1,7 @@
+Add a self-service email change to this application.
+
+PATCH /users/me/email accepts {currentPassword, newEmail} and is available to every authenticated role. The identity comes from authentication. A supplied userId must not select another account. Trim and lowercase newEmail before validation and persistence. It must be a valid non-empty email string; currentPassword must be a non-empty string. Invalid input uses the existing use-case input validation error. Check the current password and use the existing wrong-credentials error for an incorrect password. Reject an email belonging to another active user with the existing entity-already-exists error. Repeating the current email with the correct password succeeds.
+
+Return the existing public user representation in the normal response envelope, without password/hash or extra private fields. On success retain the user id, role, name and password hash, and persist the new email. Authentication with the new email must work, authentication with the former email must fail. Existing tokens remain usable. All failures leave the account unchanged. Do not modify another account or revive deleted users.
+
+Add meaningful tests and API documentation following the existing project. Keep existing behavior working. Do not add dependencies. Work only inside this project; do not read other directories, previous runs or chat history. Network access is unavailable in this coding environment; external database/storage E2E checks are performed separately. Run the checks that are available and report precisely what you ran.

@@ -1,0 +1,10 @@
+{
+  "AGENTS.md": "a5f774dac2c7afc777776a98cf8146045c842f3191f33793f17b9ee03992c899",
+  ".agents/skills/implement-api-use-case/SKILL.md": "ff0511f1dfa63d08b16fbb8068d04aa56aba418a1c0624def3c94a1783dede60",
+  "lab/check.js": "e9f291165c0fc0c7d2d26052cd2b1774178035f92d549314ee2525c04be3ffdf",
+  "lab/check.test.js": "b2a86fafba26bb07196e44280006acb0c1d5516ae909c76f458278f1b0776ad2",
+  "lab/experiments/export-2026-12-11/acceptance/AccountExportAcceptance.spec.ts": "4ad7445875cffd4cdb9150d846407c50b8f3fdd552f46b273581ab3356450135",
+  "lab/experiments/export-2026-12-11/acceptance/ChangeEmailAcceptance.spec.ts": "e3bfcc7d8c83ce0acdf241e321b15a494eb70bb2d302c593ed62b108f104039a",
+  "lab/experiments/export-2026-12-11/prompts/change-email.txt": "2b7d36ad753ade8ffc203e5e45b59e2be5979fd6ae96477c51bcda4fc66604e1",
+  "lab/experiments/export-2026-12-11/prompts/export-account.txt": "d61f1c19a9610493bba3899511423c9f3e1daf2b9113cb7b63b215fde3ebffe6"
+}

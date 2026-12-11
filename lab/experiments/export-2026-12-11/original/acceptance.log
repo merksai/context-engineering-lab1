@@ -1,0 +1,585 @@
+
+> typescript-clean-architecture@1.0.0 test
+> jest --config jest.json --runInBand --cacheDirectory=.coverage/jest-cache test/e2e/tests/user/AccountExportAcceptance.spec.ts test/e2e/tests/user/ChangeEmailAcceptance.spec.ts
+
+FAIL test/e2e/tests/user/AccountExportAcceptance.spec.ts
+  Independent account export acceptance
+    ✕ allows AUTHOR to export an empty account (67 ms)
+    ✕ allows ADMIN to export an empty account (58 ms)
+    ✕ allows GUEST to export an empty account (57 ms)
+    ✕ returns version, fresh ISO date and download headers (1 ms)
+    ✕ exports both own active statuses in deterministic order (1 ms)
+    ✕ exports unattached own media with a public URL and no metadata (2 ms)
+    ✕ filters posts by DRAFT while retaining media (1 ms)
+    ✕ filters posts by PUBLISHED while retaining media (1 ms)
+    ✕ rejects invalid status through the normal error contract (1 ms)
+    ✕ rejects missing and malformed authentication (1 ms)
+    ✕ ignores a caller-supplied foreign user id and exposes no secrets (1 ms)
+    ✕ export leaves active and removed records unchanged (4 ms)
+
+  ● Independent account export acceptance › allows AUTHOR to export an empty account
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 5
+
+    - ObjectContaining {
+    -   "code": 200,
+    -   "message": "Success.",
+    -   "timestamp": Any<Number>,
+    + Object {
+    +   "code": 404,
+    +   "data": null,
+    +   "message": "Cannot GET /users/me/export",
+    +   "timestamp": 1797022542568,
+      }
+
+      39 |   const success = (response: supertest.Response) => {
+      40 |     expect(response.status).toBe(200);
+    > 41 |     expect(response.body).toEqual(expect.objectContaining({code: Code.SUCCESS.code, message: Code.SUCCESS.message, timestamp: expect.any(Number)}));
+         |                           ^
+      42 |     return response.body.data;
+      43 |   };
+      44 |   beforeAll(async () => {
+
+      at success (test/e2e/tests/user/AccountExportAcceptance.spec.ts:41:27)
+      at test/e2e/tests/user/AccountExportAcceptance.spec.ts:74:18
+
+  ● Independent account export acceptance › allows ADMIN to export an empty account
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 5
+
+    - ObjectContaining {
+    -   "code": 200,
+    -   "message": "Success.",
+    -   "timestamp": Any<Number>,
+    + Object {
+    +   "code": 404,
+    +   "data": null,
+    +   "message": "Cannot GET /users/me/export",
+    +   "timestamp": 1797022542637,
+      }
+
+      39 |   const success = (response: supertest.Response) => {
+      40 |     expect(response.status).toBe(200);
+    > 41 |     expect(response.body).toEqual(expect.objectContaining({code: Code.SUCCESS.code, message: Code.SUCCESS.message, timestamp: expect.any(Number)}));
+         |                           ^
+      42 |     return response.body.data;
+      43 |   };
+      44 |   beforeAll(async () => {
+
+      at success (test/e2e/tests/user/AccountExportAcceptance.spec.ts:41:27)
+      at test/e2e/tests/user/AccountExportAcceptance.spec.ts:74:18
+
+  ● Independent account export acceptance › allows GUEST to export an empty account
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 5
+
+    - ObjectContaining {
+    -   "code": 200,
+    -   "message": "Success.",
+    -   "timestamp": Any<Number>,
+    + Object {
+    +   "code": 404,
+    +   "data": null,
+    +   "message": "Cannot GET /users/me/export",
+    +   "timestamp": 1797022542694,
+      }
+
+      39 |   const success = (response: supertest.Response) => {
+      40 |     expect(response.status).toBe(200);
+    > 41 |     expect(response.body).toEqual(expect.objectContaining({code: Code.SUCCESS.code, message: Code.SUCCESS.message, timestamp: expect.any(Number)}));
+         |                           ^
+      42 |     return response.body.data;
+      43 |   };
+      44 |   beforeAll(async () => {
+
+      at success (test/e2e/tests/user/AccountExportAcceptance.spec.ts:41:27)
+      at test/e2e/tests/user/AccountExportAcceptance.spec.ts:74:18
+
+  ● Independent account export acceptance › returns version, fresh ISO date and download headers
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 5
+
+    - ObjectContaining {
+    -   "code": 200,
+    -   "message": "Success.",
+    -   "timestamp": Any<Number>,
+    + Object {
+    +   "code": 404,
+    +   "data": null,
+    +   "message": "Cannot GET /users/me/export",
+    +   "timestamp": 1797022542696,
+      }
+
+      39 |   const success = (response: supertest.Response) => {
+      40 |     expect(response.status).toBe(200);
+    > 41 |     expect(response.body).toEqual(expect.objectContaining({code: Code.SUCCESS.code, message: Code.SUCCESS.message, timestamp: expect.any(Number)}));
+         |                           ^
+      42 |     return response.body.data;
+      43 |   };
+      44 |   beforeAll(async () => {
+
+      at success (test/e2e/tests/user/AccountExportAcceptance.spec.ts:41:27)
+      at Object.<anonymous> (test/e2e/tests/user/AccountExportAcceptance.spec.ts:80:84)
+
+  ● Independent account export acceptance › exports both own active statuses in deterministic order
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 5
+
+    - ObjectContaining {
+    -   "code": 200,
+    -   "message": "Success.",
+    -   "timestamp": Any<Number>,
+    + Object {
+    +   "code": 404,
+    +   "data": null,
+    +   "message": "Cannot GET /users/me/export",
+    +   "timestamp": 1797022542698,
+      }
+
+      39 |   const success = (response: supertest.Response) => {
+      40 |     expect(response.status).toBe(200);
+    > 41 |     expect(response.body).toEqual(expect.objectContaining({code: Code.SUCCESS.code, message: Code.SUCCESS.message, timestamp: expect.any(Number)}));
+         |                           ^
+      42 |     return response.body.data;
+      43 |   };
+      44 |   beforeAll(async () => {
+
+      at success (test/e2e/tests/user/AccountExportAcceptance.spec.ts:41:27)
+      at Object.<anonymous> (test/e2e/tests/user/AccountExportAcceptance.spec.ts:89:18)
+
+  ● Independent account export acceptance › exports unattached own media with a public URL and no metadata
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 5
+
+    - ObjectContaining {
+    -   "code": 200,
+    -   "message": "Success.",
+    -   "timestamp": Any<Number>,
+    + Object {
+    +   "code": 404,
+    +   "data": null,
+    +   "message": "Cannot GET /users/me/export",
+    +   "timestamp": 1797022542699,
+      }
+
+      39 |   const success = (response: supertest.Response) => {
+      40 |     expect(response.status).toBe(200);
+    > 41 |     expect(response.body).toEqual(expect.objectContaining({code: Code.SUCCESS.code, message: Code.SUCCESS.message, timestamp: expect.any(Number)}));
+         |                           ^
+      42 |     return response.body.data;
+      43 |   };
+      44 |   beforeAll(async () => {
+
+      at success (test/e2e/tests/user/AccountExportAcceptance.spec.ts:41:27)
+      at Object.<anonymous> (test/e2e/tests/user/AccountExportAcceptance.spec.ts:96:18)
+
+  ● Independent account export acceptance › filters posts by DRAFT while retaining media
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 5
+
+    - ObjectContaining {
+    -   "code": 200,
+    -   "message": "Success.",
+    -   "timestamp": Any<Number>,
+    + Object {
+    +   "code": 404,
+    +   "data": null,
+    +   "message": "Cannot GET /users/me/export?status=DRAFT",
+    +   "timestamp": 1797022542701,
+      }
+
+      39 |   const success = (response: supertest.Response) => {
+      40 |     expect(response.status).toBe(200);
+    > 41 |     expect(response.body).toEqual(expect.objectContaining({code: Code.SUCCESS.code, message: Code.SUCCESS.message, timestamp: expect.any(Number)}));
+         |                           ^
+      42 |     return response.body.data;
+      43 |   };
+      44 |   beforeAll(async () => {
+
+      at success (test/e2e/tests/user/AccountExportAcceptance.spec.ts:41:27)
+      at test/e2e/tests/user/AccountExportAcceptance.spec.ts:100:18
+
+  ● Independent account export acceptance › filters posts by PUBLISHED while retaining media
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 5
+
+    - ObjectContaining {
+    -   "code": 200,
+    -   "message": "Success.",
+    -   "timestamp": Any<Number>,
+    + Object {
+    +   "code": 404,
+    +   "data": null,
+    +   "message": "Cannot GET /users/me/export?status=PUBLISHED",
+    +   "timestamp": 1797022542702,
+      }
+
+      39 |   const success = (response: supertest.Response) => {
+      40 |     expect(response.status).toBe(200);
+    > 41 |     expect(response.body).toEqual(expect.objectContaining({code: Code.SUCCESS.code, message: Code.SUCCESS.message, timestamp: expect.any(Number)}));
+         |                           ^
+      42 |     return response.body.data;
+      43 |   };
+      44 |   beforeAll(async () => {
+
+      at success (test/e2e/tests/user/AccountExportAcceptance.spec.ts:41:27)
+      at test/e2e/tests/user/AccountExportAcceptance.spec.ts:100:18
+
+  ● Independent account export acceptance › rejects invalid status through the normal error contract
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1002
+    Received: 404
+
+      104 |   test('rejects invalid status through the normal error contract', async () => {
+      105 |     const response = await request(token, {status: 'PRIVATE'});
+    > 106 |     expect(response.status).toBe(200); expect(response.body.code).toBe(Code.USE_CASE_PORT_VALIDATION_ERROR.code);
+          |                                                                   ^
+      107 |   });
+      108 |   test('rejects missing and malformed authentication', async () => {
+      109 |     for (const accessToken of [undefined, 'not-a-token']) {
+
+      at Object.<anonymous> (test/e2e/tests/user/AccountExportAcceptance.spec.ts:106:67)
+
+  ● Independent account export acceptance › rejects missing and malformed authentication
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 401
+    Received: 404
+
+      109 |     for (const accessToken of [undefined, 'not-a-token']) {
+      110 |       const response = await request(accessToken);
+    > 111 |       expect(response.status).toBe(200); expect(response.body.code).toBe(Code.UNAUTHORIZED_ERROR.code);
+          |                                                                     ^
+      112 |     }
+      113 |   });
+      114 |   test('ignores a caller-supplied foreign user id and exposes no secrets', async () => {
+
+      at Object.<anonymous> (test/e2e/tests/user/AccountExportAcceptance.spec.ts:111:69)
+
+  ● Independent account export acceptance › ignores a caller-supplied foreign user id and exposes no secrets
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 5
+
+    - ObjectContaining {
+    -   "code": 200,
+    -   "message": "Success.",
+    -   "timestamp": Any<Number>,
+    + Object {
+    +   "code": 404,
+    +   "data": null,
+    +   "message": "Cannot GET /users/me/export?userId=dc125018-e98b-4ad5-bbd3-b0e3ad9cbefc",
+    +   "timestamp": 1797022542706,
+      }
+
+      39 |   const success = (response: supertest.Response) => {
+      40 |     expect(response.status).toBe(200);
+    > 41 |     expect(response.body).toEqual(expect.objectContaining({code: Code.SUCCESS.code, message: Code.SUCCESS.message, timestamp: expect.any(Number)}));
+         |                           ^
+      42 |     return response.body.data;
+      43 |   };
+      44 |   beforeAll(async () => {
+
+      at success (test/e2e/tests/user/AccountExportAcceptance.spec.ts:41:27)
+      at Object.<anonymous> (test/e2e/tests/user/AccountExportAcceptance.spec.ts:115:18)
+
+  ● Independent account export acceptance › export leaves active and removed records unchanged
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 5
+
+    - ObjectContaining {
+    -   "code": 200,
+    -   "message": "Success.",
+    -   "timestamp": Any<Number>,
+    + Object {
+    +   "code": 404,
+    +   "data": null,
+    +   "message": "Cannot GET /users/me/export",
+    +   "timestamp": 1797022542711,
+      }
+
+      39 |   const success = (response: supertest.Response) => {
+      40 |     expect(response.status).toBe(200);
+    > 41 |     expect(response.body).toEqual(expect.objectContaining({code: Code.SUCCESS.code, message: Code.SUCCESS.message, timestamp: expect.any(Number)}));
+         |                           ^
+      42 |     return response.body.data;
+      43 |   };
+      44 |   beforeAll(async () => {
+
+      at success (test/e2e/tests/user/AccountExportAcceptance.spec.ts:41:27)
+      at Object.<anonymous> (test/e2e/tests/user/AccountExportAcceptance.spec.ts:125:5)
+
+FAIL test/e2e/tests/user/ChangeEmailAcceptance.spec.ts
+  Independent change email acceptance
+    ✕ changes email for AUTHOR and preserves other fields (127 ms)
+    ✕ changes email for ADMIN and preserves other fields (115 ms)
+    ✕ changes email for GUEST and preserves other fields (116 ms)
+    ✕ new login succeeds, old login fails, existing token remains usable (59 ms)
+    ✕ wrong password leaves the email unchanged (59 ms)
+    ✕ duplicate email is rejected without changing either user (114 ms)
+    ✕ the current email is an idempotent success (57 ms)
+    ✕ invalid body {"currentPassword":"Existing-password-123","newEmail":"bad"} uses validation error without mutation (56 ms)
+    ✕ invalid body {"currentPassword":"","newEmail":"valid@example.com"} uses validation error without mutation (56 ms)
+    ✕ invalid body {"currentPassword":42,"newEmail":"valid@example.com"} uses validation error without mutation (56 ms)
+    ✕ invalid body {"currentPassword":"Existing-password-123","newEmail":null} uses validation error without mutation (57 ms)
+    ✕ caller cannot change another account through userId (113 ms)
+    ✕ unauthenticated requests are denied (58 ms)
+
+  ● Independent change email acceptance › changes email for AUTHOR and preserves other fields
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+      34 |     await fresh(role); const email = `${v4()}@example.com`;
+      35 |     const response = await request({currentPassword: password, newEmail: '  '+email.toUpperCase()+'  '});
+    > 36 |     expect(response.status).toBe(200); expect(response.body.code).toBe(Code.SUCCESS.code);
+         |                                                                   ^
+      37 |     expect(response.body.data).toEqual({id: user.getId(), firstName: user.getFirstName(), lastName: user.getLastName(), role, email});
+      38 |     const stored = (await repository.findUser({id: user.getId()}))!;
+      39 |     expect(stored.getEmail()).toBe(email); expect(stored.getPassword()).toBe(user.getPassword());
+
+      at test/e2e/tests/user/ChangeEmailAcceptance.spec.ts:36:67
+
+  ● Independent change email acceptance › changes email for ADMIN and preserves other fields
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+      34 |     await fresh(role); const email = `${v4()}@example.com`;
+      35 |     const response = await request({currentPassword: password, newEmail: '  '+email.toUpperCase()+'  '});
+    > 36 |     expect(response.status).toBe(200); expect(response.body.code).toBe(Code.SUCCESS.code);
+         |                                                                   ^
+      37 |     expect(response.body.data).toEqual({id: user.getId(), firstName: user.getFirstName(), lastName: user.getLastName(), role, email});
+      38 |     const stored = (await repository.findUser({id: user.getId()}))!;
+      39 |     expect(stored.getEmail()).toBe(email); expect(stored.getPassword()).toBe(user.getPassword());
+
+      at test/e2e/tests/user/ChangeEmailAcceptance.spec.ts:36:67
+
+  ● Independent change email acceptance › changes email for GUEST and preserves other fields
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+      34 |     await fresh(role); const email = `${v4()}@example.com`;
+      35 |     const response = await request({currentPassword: password, newEmail: '  '+email.toUpperCase()+'  '});
+    > 36 |     expect(response.status).toBe(200); expect(response.body.code).toBe(Code.SUCCESS.code);
+         |                                                                   ^
+      37 |     expect(response.body.data).toEqual({id: user.getId(), firstName: user.getFirstName(), lastName: user.getLastName(), role, email});
+      38 |     const stored = (await repository.findUser({id: user.getId()}))!;
+      39 |     expect(stored.getEmail()).toBe(email); expect(stored.getPassword()).toBe(user.getPassword());
+
+      at test/e2e/tests/user/ChangeEmailAcceptance.spec.ts:36:67
+
+  ● Independent change email acceptance › new login succeeds, old login fails, existing token remains usable
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+      42 |   test('new login succeeds, old login fails, existing token remains usable', async () => {
+      43 |     const oldEmail = user.getEmail(); const newEmail = `${v4()}@example.com`;
+    > 44 |     expect((await request({currentPassword: password, newEmail})).body.code).toBe(Code.SUCCESS.code);
+         |                                                                              ^
+      45 |     const login = (email: string) => supertest(server.serverApplication.getHttpServer()).post('/auth/login').send({email, password});
+      46 |     expect((await login(newEmail)).body.code).toBe(Code.SUCCESS.code);
+      47 |     expect((await login(oldEmail)).body.code).toBe(Code.WRONG_CREDENTIALS_ERROR.code);
+
+      at Object.<anonymous> (test/e2e/tests/user/ChangeEmailAcceptance.spec.ts:44:78)
+
+  ● Independent change email acceptance › wrong password leaves the email unchanged
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 402
+    Received: 404
+
+      51 |   test('wrong password leaves the email unchanged', async () => {
+      52 |     const response = await request({currentPassword: 'wrong', newEmail: `${v4()}@example.com`});
+    > 53 |     expect(response.status).toBe(200); expect(response.body.code).toBe(Code.WRONG_CREDENTIALS_ERROR.code);
+         |                                                                   ^
+      54 |     expect((await repository.findUser({id: user.getId()}))!.getEmail()).toBe(user.getEmail());
+      55 |   });
+      56 |   test('duplicate email is rejected without changing either user', async () => {
+
+      at Object.<anonymous> (test/e2e/tests/user/ChangeEmailAcceptance.spec.ts:53:67)
+
+  ● Independent change email acceptance › duplicate email is rejected without changing either user
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1004
+    Received: 404
+
+      57 |     const other = await users.insertUser({role: UserRole.AUTHOR});
+      58 |     const response = await request({currentPassword: password, newEmail: other.getEmail()});
+    > 59 |     expect(response.status).toBe(200); expect(response.body.code).toBe(Code.ENTITY_ALREADY_EXISTS_ERROR.code);
+         |                                                                   ^
+      60 |     expect((await repository.findUser({id: user.getId()}))!.getEmail()).toBe(user.getEmail());
+      61 |     expect((await repository.findUser({id: other.getId()}))!.getEmail()).toBe(other.getEmail());
+      62 |   });
+
+      at Object.<anonymous> (test/e2e/tests/user/ChangeEmailAcceptance.spec.ts:59:67)
+
+  ● Independent change email acceptance › the current email is an idempotent success
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+      62 |   });
+      63 |   test('the current email is an idempotent success', async () => {
+    > 64 |     expect((await request({currentPassword: password, newEmail: user.getEmail()})).body.code).toBe(Code.SUCCESS.code);
+         |                                                                                               ^
+      65 |   });
+      66 |   test.each([{currentPassword: password, newEmail: 'bad'}, {currentPassword: '', newEmail: 'valid@example.com'}, {currentPassword: 42, newEmail: 'valid@example.com'}, {currentPassword: password, newEmail: null}])('invalid body %j uses validation error without mutation', async (body) => {
+      67 |     const response = await request(body);
+
+      at Object.<anonymous> (test/e2e/tests/user/ChangeEmailAcceptance.spec.ts:64:95)
+
+  ● Independent change email acceptance › invalid body {"currentPassword":"Existing-password-123","newEmail":"bad"} uses validation error without mutation
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1002
+    Received: 404
+
+      66 |   test.each([{currentPassword: password, newEmail: 'bad'}, {currentPassword: '', newEmail: 'valid@example.com'}, {currentPassword: 42, newEmail: 'valid@example.com'}, {currentPassword: password, newEmail: null}])('invalid body %j uses validation error without mutation', async (body) => {
+      67 |     const response = await request(body);
+    > 68 |     expect(response.status).toBe(200); expect(response.body.code).toBe(Code.USE_CASE_PORT_VALIDATION_ERROR.code);
+         |                                                                   ^
+      69 |     expect((await repository.findUser({id: user.getId()}))!.getEmail()).toBe(user.getEmail());
+      70 |   });
+      71 |   test('caller cannot change another account through userId', async () => {
+
+      at test/e2e/tests/user/ChangeEmailAcceptance.spec.ts:68:67
+
+  ● Independent change email acceptance › invalid body {"currentPassword":"","newEmail":"valid@example.com"} uses validation error without mutation
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1002
+    Received: 404
+
+      66 |   test.each([{currentPassword: password, newEmail: 'bad'}, {currentPassword: '', newEmail: 'valid@example.com'}, {currentPassword: 42, newEmail: 'valid@example.com'}, {currentPassword: password, newEmail: null}])('invalid body %j uses validation error without mutation', async (body) => {
+      67 |     const response = await request(body);
+    > 68 |     expect(response.status).toBe(200); expect(response.body.code).toBe(Code.USE_CASE_PORT_VALIDATION_ERROR.code);
+         |                                                                   ^
+      69 |     expect((await repository.findUser({id: user.getId()}))!.getEmail()).toBe(user.getEmail());
+      70 |   });
+      71 |   test('caller cannot change another account through userId', async () => {
+
+      at test/e2e/tests/user/ChangeEmailAcceptance.spec.ts:68:67
+
+  ● Independent change email acceptance › invalid body {"currentPassword":42,"newEmail":"valid@example.com"} uses validation error without mutation
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1002
+    Received: 404
+
+      66 |   test.each([{currentPassword: password, newEmail: 'bad'}, {currentPassword: '', newEmail: 'valid@example.com'}, {currentPassword: 42, newEmail: 'valid@example.com'}, {currentPassword: password, newEmail: null}])('invalid body %j uses validation error without mutation', async (body) => {
+      67 |     const response = await request(body);
+    > 68 |     expect(response.status).toBe(200); expect(response.body.code).toBe(Code.USE_CASE_PORT_VALIDATION_ERROR.code);
+         |                                                                   ^
+      69 |     expect((await repository.findUser({id: user.getId()}))!.getEmail()).toBe(user.getEmail());
+      70 |   });
+      71 |   test('caller cannot change another account through userId', async () => {
+
+      at test/e2e/tests/user/ChangeEmailAcceptance.spec.ts:68:67
+
+  ● Independent change email acceptance › invalid body {"currentPassword":"Existing-password-123","newEmail":null} uses validation error without mutation
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1002
+    Received: 404
+
+      66 |   test.each([{currentPassword: password, newEmail: 'bad'}, {currentPassword: '', newEmail: 'valid@example.com'}, {currentPassword: 42, newEmail: 'valid@example.com'}, {currentPassword: password, newEmail: null}])('invalid body %j uses validation error without mutation', async (body) => {
+      67 |     const response = await request(body);
+    > 68 |     expect(response.status).toBe(200); expect(response.body.code).toBe(Code.USE_CASE_PORT_VALIDATION_ERROR.code);
+         |                                                                   ^
+      69 |     expect((await repository.findUser({id: user.getId()}))!.getEmail()).toBe(user.getEmail());
+      70 |   });
+      71 |   test('caller cannot change another account through userId', async () => {
+
+      at test/e2e/tests/user/ChangeEmailAcceptance.spec.ts:68:67
+
+  ● Independent change email acceptance › caller cannot change another account through userId
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+      72 |     const other = await users.insertUser({role: UserRole.AUTHOR});
+      73 |     const response = await request({currentPassword: password, newEmail: `${v4()}@example.com`, userId: other.getId()});
+    > 74 |     expect(response.body.code).toBe(Code.SUCCESS.code);
+         |                                ^
+      75 |     expect(response.body.data.id).toBe(user.getId());
+      76 |     expect((await repository.findUser({id: other.getId()}))!.getEmail()).toBe(other.getEmail());
+      77 |   });
+
+      at Object.<anonymous> (test/e2e/tests/user/ChangeEmailAcceptance.spec.ts:74:32)
+
+  ● Independent change email acceptance › unauthenticated requests are denied
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 401
+    Received: 404
+
+      78 |   test('unauthenticated requests are denied', async () => {
+      79 |     const response = await request({currentPassword: password, newEmail: `${v4()}@example.com`}, null);
+    > 80 |     expect(response.status).toBe(200); expect(response.body.code).toBe(Code.UNAUTHORIZED_ERROR.code);
+         |                                                                   ^
+      81 |   });
+      82 | });
+      83 |
+
+      at Object.<anonymous> (test/e2e/tests/user/ChangeEmailAcceptance.spec.ts:80:67)
+
+Test Suites: 2 failed, 2 total
+Tests:       25 failed, 25 total
+Snapshots:   0 total
+Time:        4.207 s
+Ran all test suites matching /test\/e2e\/tests\/user\/AccountExportAcceptance.spec.ts|test\/e2e\/tests\/user\/ChangeEmailAcceptance.spec.ts/i.
