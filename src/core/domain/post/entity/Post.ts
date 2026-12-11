@@ -129,6 +129,11 @@ export class Post extends Entity<string> implements RemovableEntity {
     this.removedAt = new Date();
     await this.validate();
   }
+
+  public async restore(): Promise<void> {
+    this.removedAt = null;
+    await this.validate();
+  }
   
   public static async new(payload: CreatePostEntityPayload): Promise<Post> {
     const post: Post = new Post(payload);

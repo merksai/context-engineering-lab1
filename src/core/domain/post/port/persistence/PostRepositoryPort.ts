@@ -17,4 +17,6 @@ export interface PostRepositoryPort {
   
   removePost(post: Post, options?: RepositoryRemoveOptions): Promise<void>;
 
+  restorePost(post: Post): Promise<void>;
+
 }
