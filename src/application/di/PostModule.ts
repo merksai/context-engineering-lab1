@@ -12,6 +12,7 @@ import { GetPostListService } from '@core/service/post/usecase/GetPostListServic
 import { GetPostService } from '@core/service/post/usecase/GetPostService';
 import { PublishPostService } from '@core/service/post/usecase/PublishPostService';
 import { RemovePostService } from '@core/service/post/usecase/RemovePostService';
+import { RestorePostService } from '@core/service/post/usecase/RestorePostService';
 import { TypeOrmPostRepositoryAdapter } from '@infrastructure/adapter/persistence/typeorm/repository/post/TypeOrmPostRepositoryAdapter';
 import { NestWrapperPostImageRemovedEventHandler } from '@infrastructure/handler/post/NestWrapperPostImageRemovedEventHandler';
 import { TransactionalUseCaseWrapper } from '@infrastructure/transaction/TransactionalUseCaseWrapper';
@@ -67,6 +68,11 @@ const useCaseProviders: Provider[] = [
       const service: RemovePostUseCase = new RemovePostService(postRepository);
       return new TransactionalUseCaseWrapper(service);
     },
+    inject    : [PostDITokens.PostRepository]
+  },
+  {
+    provide   : PostDITokens.RestorePostUseCase,
+    useFactory: (postRepository) => new TransactionalUseCaseWrapper(new RestorePostService(postRepository)),
     inject    : [PostDITokens.PostRepository]
   },
 ];
