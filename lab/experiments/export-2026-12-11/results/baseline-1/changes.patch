@@ -1,0 +1,155 @@
+diff --git a/README.md b/README.md
+index 3b30344..6a82337 100644
+--- a/README.md
++++ b/README.md
+@@ -11,6 +11,15 @@ It is my attempt to create Clean Architecture based application in Typescript.
+ 
+ ## IPoster
+ 
++### Account data export
++
++Authenticated users of every role can download their own account data with
++`GET /users/me/export`. The successful response keeps the normal API envelope
++and is an `application/json` attachment named `user-export.json`. Optional
++`status=DRAFT` or `status=PUBLISHED` filters only posts; media is always
++included. The export contains safe profile fields, active owned posts and
++media, and matching counts.
++
+ IPoster is a simple fictional application that allows users to publish posts.
+ 
+ #### Main Entities
+diff --git a/src/application/api/http-rest/controller/UserController.ts b/src/application/api/http-rest/controller/UserController.ts
+index 7243dc6..73e8c30 100644
+--- a/src/application/api/http-rest/controller/UserController.ts
++++ b/src/application/api/http-rest/controller/UserController.ts
+@@ -6,13 +6,25 @@ import { HttpRestApiResponseUser } from '@application/api/http-rest/controller/d
+ import { CoreApiResponse } from '@core/common/api/CoreApiResponse';
+ import { UserRole } from '@core/common/enums/UserEnums';
+ import { UserDITokens } from '@core/domain/user/di/UserDITokens';
++import { PostDITokens } from '@core/domain/post/di/PostDITokens';
++import { MediaDITokens } from '@core/domain/media/di/MediaDITokens';
++import { GetPostListUseCase } from '@core/domain/post/usecase/GetPostListUseCase';
++import { GetMediaListUseCase } from '@core/domain/media/usecase/GetMediaListUseCase';
++import { GetPostListAdapter } from '@infrastructure/adapter/usecase/post/GetPostListAdapter';
++import { GetMediaListAdapter } from '@infrastructure/adapter/usecase/media/GetMediaListAdapter';
++import { PostStatus } from '@core/common/enums/PostEnums';
++import { PostUseCaseDto } from '@core/domain/post/usecase/dto/PostUseCaseDto';
++import { MediaUseCaseDto } from '@core/domain/media/usecase/dto/MediaUseCaseDto';
++import { FileStorageConfig } from '@infrastructure/config/FileStorageConfig';
+ import { CreateUserUseCase } from '@core/domain/user/usecase/CreateUserUseCase';
+ import { UserUseCaseDto } from '@core/domain/user/usecase/dto/UserUseCaseDto';
+ import { GetUserUseCase } from '@core/domain/user/usecase/GetUserUseCase';
+ import { CreateUserAdapter } from '@infrastructure/adapter/usecase/user/CreateUserAdapter';
+ import { GetUserAdapter } from '@infrastructure/adapter/usecase/user/GetUserAdapter';
+-import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Post } from '@nestjs/common';
+-import { ApiBearerAuth, ApiBody, ApiResponse, ApiTags } from '@nestjs/swagger';
++import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Post, Query, Res } from '@nestjs/common';
++import { ApiBearerAuth, ApiBody, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
++import { Response } from 'express';
++import { resolve } from 'url';
+ 
+ @Controller('users')
+ @ApiTags('users')
+@@ -24,6 +36,12 @@ export class UserController {
+     
+     @Inject(UserDITokens.GetUserUseCase)
+     private readonly getUserUseCase: GetUserUseCase,
++
++    @Inject(PostDITokens.GetPostListUseCase)
++    private readonly getPostListUseCase: GetPostListUseCase,
++
++    @Inject(MediaDITokens.GetMediaListUseCase)
++    private readonly getMediaListUseCase: GetMediaListUseCase,
+   ) {}
+   
+   @Post('account')
+@@ -44,6 +62,40 @@ export class UserController {
+     
+     return CoreApiResponse.success(createdUser);
+   }
++
++  @Get('me/export')
++  @HttpCode(HttpStatus.OK)
++  @ApiBearerAuth()
++  @HttpAuth(UserRole.AUTHOR, UserRole.ADMIN, UserRole.GUEST)
++  @ApiQuery({name: 'status', enum: PostStatus, required: false})
++  @ApiResponse({status: HttpStatus.OK, description: 'Download the authenticated user account export.'})
++  public async exportAccount(
++    @HttpUser() httpUser: HttpUserPayload,
++    @Query('status') status: PostStatus,
++    @Res({passthrough: true}) response: Response,
++  ): Promise<CoreApiResponse<object>> {
++    const posts: PostUseCaseDto[] = await this.getPostListUseCase.execute(
++      await GetPostListAdapter.new({executorId: httpUser.id, ownerId: httpUser.id, status})
++    );
++    const media: MediaUseCaseDto[] = await this.getMediaListUseCase.execute(
++      await GetMediaListAdapter.new({executorId: httpUser.id})
++    );
++    const user: UserUseCaseDto = await this.getUserUseCase.execute(await GetUserAdapter.new({userId: httpUser.id}));
++
++    posts.sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
++    media.sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
++    const exportData = {
++      schemaVersion: 1,
++      exportedAt: new Date().toISOString(),
++      profile: {id: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email, role: user.role},
++      posts: posts.map(post => ({id: post.id, title: post.title, content: post.content == null ? null : post.content, status: post.status, imageId: post.image?.id || null, createdAt: post.createdAt, editedAt: post.editedAt, publishedAt: post.publishedAt})),
++      media: media.map(item => ({id: item.id, name: item.name, type: item.type, url: resolve(FileStorageConfig.BASE_PATH, item.url), createdAt: item.createdAt, editedAt: item.editedAt})),
++      counts: {posts: posts.length, media: media.length},
++    };
++    response.setHeader('Content-Type', 'application/json');
++    response.setHeader('Content-Disposition', 'attachment; filename="user-export.json"');
++    return CoreApiResponse.success(exportData);
++  }
+   
+   @Get('me')
+   @HttpCode(HttpStatus.OK)
+diff --git a/src/application/di/MediaModule.ts b/src/application/di/MediaModule.ts
+index 958e7be..1da466c 100644
+--- a/src/application/di/MediaModule.ts
++++ b/src/application/di/MediaModule.ts
+@@ -93,6 +93,9 @@ const handlerProviders: Provider[] = [
+     ...persistenceProviders,
+     ...useCaseProviders,
+     ...handlerProviders,
++  ],
++  exports: [
++    MediaDITokens.GetMediaListUseCase
+   ]
+ })
+ export class MediaModule {}
+diff --git a/src/application/di/PostModule.ts b/src/application/di/PostModule.ts
+index 7815eaf..17d0b03 100644
+--- a/src/application/di/PostModule.ts
++++ b/src/application/di/PostModule.ts
+@@ -91,6 +91,9 @@ const handlerProviders: Provider[] = [
+     ...persistenceProviders,
+     ...useCaseProviders,
+     ...handlerProviders,
++  ],
++  exports: [
++    PostDITokens.GetPostListUseCase
+   ]
+ })
+ export class PostModule {}
+diff --git a/src/application/di/UserModule.ts b/src/application/di/UserModule.ts
+index a9571a9..b2d6c0c 100644
+--- a/src/application/di/UserModule.ts
++++ b/src/application/di/UserModule.ts
+@@ -7,6 +7,8 @@ import { TypeOrmUserRepositoryAdapter } from '@infrastructure/adapter/persistenc
+ import { NestWrapperGetUserPreviewQueryHandler } from '@infrastructure/handler/user/NestWrapperGetUserPreviewQueryHandler';
+ import { Module, Provider } from '@nestjs/common';
+ import { Connection } from 'typeorm';
++import { PostModule } from './PostModule';
++import { MediaModule } from './MediaModule';
+ 
+ const persistenceProviders: Provider[] = [
+   {
+@@ -42,6 +44,7 @@ const handlerProviders: Provider[] = [
+   controllers: [
+     UserController
+   ],
++  imports: [PostModule, MediaModule],
+   providers: [
+     ...persistenceProviders,
+     ...useCaseProviders,

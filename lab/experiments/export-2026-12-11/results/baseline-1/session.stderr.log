@@ -1,0 +1,3 @@
+2026-12-11T20:57:20.786218Z  WARN codex_sandboxing::violation: recorded sandbox violation: resource=filesystem backend=seatbelt reason=operation_not_permitted path=unknown
+2026-12-11T20:57:55.668260Z ERROR codex_core::tools::router: error=apply_patch verification failed: Failed to find expected lines in /private/tmp/context-lab-export-dec11.TqngYS/baseline-1/README.md:
+# IPoster

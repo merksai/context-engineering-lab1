@@ -1,0 +1,21 @@
+I’ll inspect the existing API structure, authentication, response envelope, persistence models, and test conventions, then implement the export endpoint with focused tests and documentation. I’ll stay within the project and run only locally available checks.
+
+The existing list use cases already enforce ownership and exclude soft-deleted records through the repositories, and their DTOs expose only safe fields. I’ll compose those for the export, add the status validation through the existing adapter validation path, and set the download headers at the controller boundary.
+
+The first available test run is blocked by the sandbox’s Jest temp-directory permission, and the TypeScript build caught one portability issue: this project’s configured typings do not provide the global `URL` constructor. I’m switching to the same `url.resolve` mechanism already used by the normal API, then I’ll rerun build and inspect the diff.
+
+The implementation now builds successfully, and the README documents the endpoint and filtering behavior. The available Jest command remains environment-blocked before test discovery because Jest cannot create its temp directory; I’m doing a final diff/status check so the handoff precisely reflects the changes and checks.
+
+Implemented account export support:
+
+- Added authenticated `GET /users/me/export` for all roles.
+- Includes safe profile, active owned posts/media, counts, sorting, filtering, timestamps, and download headers.
+- Ignores caller-supplied user IDs.
+- Preserves the normal response envelope and validation/auth behavior.
+- Added dependency wiring and README documentation.
+
+Checks run:
+
+- `npm run build` — passed.
+- `git diff --check` — passed.
+- `npm test -- --runInBand` — blocked by Jest temp-directory permission (`EPERM`), before test discovery.
