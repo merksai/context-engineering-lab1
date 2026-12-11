@@ -102,5 +102,6 @@ const handlerProviders: Provider[] = [
     ...useCaseProviders,
     ...handlerProviders,
   ]
+  , exports: [PostDITokens.PostRepository]
 })
 export class PostModule {}
