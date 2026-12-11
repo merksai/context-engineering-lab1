@@ -11,6 +11,15 @@ It is my attempt to create Clean Architecture based application in Typescript.
 
 ## IPoster
 
+### Account data export
+
+Authenticated users of every role can download their own account data with
+`GET /users/me/export`. The successful response keeps the normal API envelope
+and is an `application/json` attachment named `user-export.json`. Optional
+`status=DRAFT` or `status=PUBLISHED` filters only posts; media is always
+included. The export contains safe profile fields, active owned posts and
+media, and matching counts.
+
 IPoster is a simple fictional application that allows users to publish posts.
 
 #### Main Entities

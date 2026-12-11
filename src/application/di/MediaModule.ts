@@ -93,6 +93,9 @@ const handlerProviders: Provider[] = [
     ...persistenceProviders,
     ...useCaseProviders,
     ...handlerProviders,
+  ],
+  exports: [
+    MediaDITokens.GetMediaListUseCase
   ]
 })
 export class MediaModule {}

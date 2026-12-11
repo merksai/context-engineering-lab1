@@ -7,6 +7,8 @@ import { TypeOrmUserRepositoryAdapter } from '@infrastructure/adapter/persistenc
 import { NestWrapperGetUserPreviewQueryHandler } from '@infrastructure/handler/user/NestWrapperGetUserPreviewQueryHandler';
 import { Module, Provider } from '@nestjs/common';
 import { Connection } from 'typeorm';
+import { PostModule } from './PostModule';
+import { MediaModule } from './MediaModule';
 
 const persistenceProviders: Provider[] = [
   {
@@ -42,6 +44,7 @@ const handlerProviders: Provider[] = [
   controllers: [
     UserController
   ],
+  imports: [PostModule, MediaModule],
   providers: [
     ...persistenceProviders,
     ...useCaseProviders,

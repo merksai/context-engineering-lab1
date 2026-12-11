@@ -91,6 +91,9 @@ const handlerProviders: Provider[] = [
     ...persistenceProviders,
     ...useCaseProviders,
     ...handlerProviders,
+  ],
+  exports: [
+    PostDITokens.GetPostListUseCase
   ]
 })
 export class PostModule {}
