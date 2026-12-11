@@ -5,6 +5,7 @@ import { CreatePostUseCase } from '@core/domain/post/usecase/CreatePostUseCase';
 import { EditPostUseCase } from '@core/domain/post/usecase/EditPostUseCase';
 import { PublishPostUseCase } from '@core/domain/post/usecase/PublishPostUseCase';
 import { RemovePostUseCase } from '@core/domain/post/usecase/RemovePostUseCase';
+import { RestorePostUseCase } from '@core/domain/post/usecase/RestorePostUseCase';
 import { HandlePostImageRemovedEventService } from '@core/service/post/handler/HandlePostImageRemovedEventService';
 import { CreatePostService } from '@core/service/post/usecase/CreatePostService';
 import { EditPostService } from '@core/service/post/usecase/EditPostService';
@@ -12,6 +13,7 @@ import { GetPostListService } from '@core/service/post/usecase/GetPostListServic
 import { GetPostService } from '@core/service/post/usecase/GetPostService';
 import { PublishPostService } from '@core/service/post/usecase/PublishPostService';
 import { RemovePostService } from '@core/service/post/usecase/RemovePostService';
+import { RestorePostService } from '@core/service/post/usecase/RestorePostService';
 import { TypeOrmPostRepositoryAdapter } from '@infrastructure/adapter/persistence/typeorm/repository/post/TypeOrmPostRepositoryAdapter';
 import { NestWrapperPostImageRemovedEventHandler } from '@infrastructure/handler/post/NestWrapperPostImageRemovedEventHandler';
 import { TransactionalUseCaseWrapper } from '@infrastructure/transaction/TransactionalUseCaseWrapper';
@@ -65,6 +67,14 @@ const useCaseProviders: Provider[] = [
     provide   : PostDITokens.RemovePostUseCase,
     useFactory: (postRepository) => {
       const service: RemovePostUseCase = new RemovePostService(postRepository);
+      return new TransactionalUseCaseWrapper(service);
+    },
+    inject    : [PostDITokens.PostRepository]
+  },
+  {
+    provide   : PostDITokens.RestorePostUseCase,
+    useFactory: (postRepository) => {
+      const service: RestorePostUseCase = new RestorePostService(postRepository);
       return new TransactionalUseCaseWrapper(service);
     },
     inject    : [PostDITokens.PostRepository]

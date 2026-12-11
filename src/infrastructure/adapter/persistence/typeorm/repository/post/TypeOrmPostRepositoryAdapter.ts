@@ -105,6 +105,12 @@ export class TypeOrmPostRepositoryAdapter extends BaseRepository<TypeOrmPost> im
       await this.update(ormPost.id, ormPost);
     }
   }
+
+  public async restorePost(post: Post): Promise<void> {
+    await post.restore();
+    const ormPost: TypeOrmPost = TypeOrmPostMapper.toOrmEntity(post);
+    await this.update(ormPost.id, ormPost);
+  }
   
   private buildPostQueryBuilder(): SelectQueryBuilder<TypeOrmPost> {
     return this
