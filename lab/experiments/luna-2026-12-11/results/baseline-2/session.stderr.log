@@ -1,0 +1,2 @@
+2026-12-11T20:02:54.235023Z  WARN codex_sandboxing::violation: recorded sandbox violation: resource=filesystem backend=seatbelt reason=operation_not_permitted path=unknown
+2026-12-11T20:04:08.920727Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"`/bin/zsh -lc 'rm -rf jest_dx node-compile-cache && ./node_modules/.bin/tsc --project tsconfig.build.json --skipLibCheck'` rejected: rm -f style commands are not permitted. Use a safer approach\")" }
