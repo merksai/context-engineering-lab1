@@ -1,0 +1,50 @@
+
+> typescript-clean-architecture@1.0.0 test
+> jest --config jest.json --runInBand --cacheDirectory=.coverage/jest-cache test/e2e/tests/post/PostRestoreAcceptance.spec.ts test/e2e/tests/user/AccountExportAcceptance.spec.ts test/e2e/tests/user/ChangeEmailAcceptance.spec.ts
+
+PASS test/e2e/tests/post/PostRestoreAcceptance.spec.ts
+  Post.Restore independent acceptance
+    ✓ An author restores an own deleted draft or published post without changing its content or status (117 ms)
+    ✓ A different author cannot restore a deleted post or change its persisted state (117 ms)
+    ✓ A valid but absent post id produces the existing not-found code (59 ms)
+    ✓ A malformed post id produces the existing input-validation code (58 ms)
+    ✓ Restoring an active own post succeeds repeatedly and leaves it active (65 ms)
+    ✓ Restoration requires authentication and leaves the deleted post unchanged (59 ms)
+    ✓ Admin and guest roles cannot restore even their own deleted posts (119 ms)
+
+PASS test/e2e/tests/user/AccountExportAcceptance.spec.ts
+  Independent account export acceptance
+    ✓ allows AUTHOR to export an empty account (63 ms)
+    ✓ allows ADMIN to export an empty account (58 ms)
+    ✓ allows GUEST to export an empty account (58 ms)
+    ✓ returns version, fresh ISO date and download headers (3 ms)
+    ✓ exports both own active statuses in deterministic order (4 ms)
+    ✓ exports unattached own media with a public URL and no metadata (3 ms)
+    ✓ filters posts by DRAFT while retaining media (3 ms)
+    ✓ filters posts by PUBLISHED while retaining media (2 ms)
+    ✓ rejects invalid status through the normal error contract (2 ms)
+    ✓ rejects missing and malformed authentication (2 ms)
+    ✓ ignores a caller-supplied foreign user id and exposes no secrets (2 ms)
+    ✓ export leaves active and removed records unchanged (5 ms)
+
+PASS test/e2e/tests/user/ChangeEmailAcceptance.spec.ts
+  Independent change email acceptance
+    ✓ changes email for AUTHOR and preserves other fields (230 ms)
+    ✓ changes email for ADMIN and preserves other fields (225 ms)
+    ✓ changes email for GUEST and preserves other fields (222 ms)
+    ✓ new login succeeds, old login fails, existing token remains usable (172 ms)
+    ✓ wrong password leaves the email unchanged (112 ms)
+    ✓ duplicate email is rejected without changing either user (167 ms)
+    ✓ the current email is an idempotent success (113 ms)
+    ✓ invalid body {"currentPassword":"Existing-password-123","newEmail":"bad"} uses validation error without mutation (57 ms)
+    ✓ invalid body {"currentPassword":"","newEmail":"valid@example.com"} uses validation error without mutation (57 ms)
+    ✓ invalid body {"currentPassword":42,"newEmail":"valid@example.com"} uses validation error without mutation (60 ms)
+    ✓ invalid body {"currentPassword":"Existing-password-123","newEmail":null} uses validation error without mutation (57 ms)
+    ✓ caller cannot change another account through userId (167 ms)
+    ✓ unauthenticated requests are denied (56 ms)
+
+Test Suites: 3 passed, 3 total
+Tests:       32 passed, 32 total
+Snapshots:   0 total
+Time:        5.375 s
+Ran all test suites matching /test\/e2e\/tests\/post\/PostRestoreAcceptance.spec.ts|test\/e2e\/tests\/user\/AccountExportAcceptance.spec.ts|test\/e2e\/tests\/user\/ChangeEmailAcceptance.spec.ts/i.

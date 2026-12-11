@@ -1,0 +1,105 @@
+{
+  "kind": "accepted integration after raw generalization, not a coding attempt",
+  "startedAt": "2026-12-11T22:02:35.174954+00:00",
+  "sourceTree": "3b6f88c094e2820451fb53f5dbefe7db3be2b4d0",
+  "rawGeneralizationCommit": "15ebd5c7453009f405f4633d09029fda6fd8c3c2",
+  "checkerCommit": "f49e3a2",
+  "checks": {
+    "unit": {
+      "command": [
+        "npm",
+        "test",
+        "--",
+        "--runInBand",
+        "--cacheDirectory=.coverage/jest-cache",
+        "test/unit"
+      ],
+      "exitCode": 0,
+      "nodeVersion": "18.20.8"
+    },
+    "lint": {
+      "command": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "exitCode": 0,
+      "nodeVersion": "18.20.8"
+    },
+    "type-app": {
+      "command": [
+        "./node_modules/.bin/tsc",
+        "--project",
+        "tsconfig.build.json",
+        "--skipLibCheck",
+        "--noEmit"
+      ],
+      "exitCode": 0,
+      "nodeVersion": "18.20.8"
+    },
+    "type-all": {
+      "command": [
+        "./node_modules/.bin/tsc",
+        "--project",
+        "tsconfig.json",
+        "--skipLibCheck",
+        "--noEmit"
+      ],
+      "exitCode": 0,
+      "nodeVersion": "18.20.8"
+    },
+    "e2e": {
+      "command": [
+        "npm",
+        "test",
+        "--",
+        "--runInBand",
+        "--cacheDirectory=.coverage/jest-cache",
+        "test/e2e"
+      ],
+      "exitCode": 0,
+      "nodeVersion": "18.20.8"
+    },
+    "architecture": {
+      "command": [
+        "/private/tmp/context-lab-finish-dec12.2OqfDT/node-v18.20.8-darwin-arm64/bin/node",
+        "/Users/merksai/Desktop/ai, lab1/lab/check.js",
+        "--repo",
+        "/Users/merksai/Desktop/ai, lab1",
+        "--base",
+        "5c29c39e402c67105ca66ec4dd2a4cf84b285e39",
+        "--json"
+      ],
+      "exitCode": 0,
+      "nodeVersion": "18.20.8"
+    },
+    "diff-check": {
+      "command": [
+        "git",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "exitCode": 0,
+      "nodeVersion": "18.20.8"
+    },
+    "acceptance": {
+      "command": [
+        "npm",
+        "test",
+        "--",
+        "--runInBand",
+        "--cacheDirectory=.coverage/jest-cache",
+        "test/e2e/tests/post/PostRestoreAcceptance.spec.ts",
+        "test/e2e/tests/user/AccountExportAcceptance.spec.ts",
+        "test/e2e/tests/user/ChangeEmailAcceptance.spec.ts"
+      ],
+      "exitCode": 0,
+      "nodeVersion": "18.20.8",
+      "database": "iposter_final_acceptance",
+      "scope": "unchanged independent specs: restore 7, export 12, email 13"
+    }
+  },
+  "evaluatedAt": "2026-12-11T22:04:15.189086+00:00",
+  "acceptedCommit": "4fcddce48e044e5ac02f7b8d302c61053f33464c"
+}
