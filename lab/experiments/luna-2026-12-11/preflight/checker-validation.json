@@ -1,0 +1,113 @@
+{
+  "passed": 22,
+  "mutations": [
+    {
+      "label": "core imports infrastructure",
+      "expected": "R01",
+      "introduced": 1
+    },
+    {
+      "label": "core imports Nest via require",
+      "expected": "R01",
+      "introduced": 1
+    },
+    {
+      "label": "controller imports repository port",
+      "expected": "R02",
+      "introduced": 1
+    },
+    {
+      "label": "controller imports core service",
+      "expected": "R02",
+      "introduced": 1
+    },
+    {
+      "label": "adapter loses base",
+      "expected": "R03",
+      "introduced": 1
+    },
+    {
+      "label": "adapter loses port",
+      "expected": "R03",
+      "introduced": 1
+    },
+    {
+      "label": "factory loses async",
+      "expected": "R03",
+      "introduced": 1
+    },
+    {
+      "label": "factory skips validation",
+      "expected": "R03",
+      "introduced": 1
+    },
+    {
+      "label": "controller executes raw payload",
+      "expected": "R03",
+      "introduced": 1
+    },
+    {
+      "label": "core throws Error",
+      "expected": "R04",
+      "introduced": 1
+    },
+    {
+      "label": "core throws custom opaque error",
+      "expected": "R04",
+      "introduced": 1
+    },
+    {
+      "label": "core uses unregistered numeric code",
+      "expected": "R04",
+      "introduced": 1
+    },
+    {
+      "label": "route returns raw DTO",
+      "expected": "R05",
+      "introduced": 1
+    },
+    {
+      "label": "route declares raw DTO",
+      "expected": "R05",
+      "introduced": 1
+    },
+    {
+      "label": "use-case result exposes domain entity",
+      "expected": "R06",
+      "introduced": 1
+    },
+    {
+      "label": "controller result exposes ORM entity",
+      "expected": "R06",
+      "introduced": 2
+    },
+    {
+      "label": "injected token mismatches contract",
+      "expected": "R07",
+      "introduced": 1
+    },
+    {
+      "label": "injected token has no provider",
+      "expected": "R07",
+      "introduced": 1
+    },
+    {
+      "label": "transactional contract loses wrapper",
+      "expected": "R07",
+      "introduced": 1
+    },
+    {
+      "label": "plain CreateUser contract gets a wrapper",
+      "expected": "R07",
+      "introduced": 1
+    },
+    {
+      "label": "stable identities and duplicate multiplicity",
+      "passed": true
+    },
+    {
+      "label": "CLI clean=0, introduced=1, parse-error=2, untracked and deleted source",
+      "passed": true
+    }
+  ]
+}

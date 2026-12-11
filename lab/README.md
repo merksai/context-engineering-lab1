@@ -1,5 +1,7 @@
 # Лабораторная работа: context engineering
 
+Дополнительные циклы декабря 2026: [GPT-6 Luna](experiments/luna-2026-12-11/README.md) и [GPT-5.6 Luna](experiments/luna56-2026-12-11/README.md). Их данные хранятся отдельно, прежние соглашения R01-R07 и checker не изменены. Актуальное сравнение находится в корневом [REPORT.md](../REPORT.md). Условия ниже описывают первоначальный ноябрьский эксперимент.
+
 Вариант Б - открытый проект [typescript-clean-architecture](https://github.com/pvarentsov/typescript-clean-architecture).
 
 Исходный коммит: `5c29c39e402c67105ca66ec4dd2a4cf84b285e39`.

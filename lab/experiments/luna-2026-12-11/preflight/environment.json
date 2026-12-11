@@ -1,0 +1,12 @@
+{
+  "nodeVersion": "18.20.8",
+  "npmVersion": "10.8.2",
+  "postgresVersion": "15.12",
+  "minioVersion": "RELEASE.2025-04-08T15-41-24Z",
+  "minioSha256": "340db41b2fe2672e2a0ffd427c218e1fe09f0ab896083539a3139630e08119f9",
+  "nodeArchiveSha256": "bae4965d29d29bd32f96364eefbe3bca576a03e917ddbb70b9330d75f2cacd76",
+  "nodeOptions": "--dns-result-order=ipv4first",
+  "services": "fresh temporary directories, listen on 127.0.0.1 only",
+  "agentVersion": "0.171.0-alpha.13.2",
+  "oldResultsUntouched": true
+}

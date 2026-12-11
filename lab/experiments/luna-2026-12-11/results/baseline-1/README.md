@@ -2,8 +2,8 @@
 
 Модель: gpt-6-luna, reasoning effort medium.
 
-Исходный SHA: `5c29c39e402c67105ca66ec4dd2a4cf84b285e39`.
-Сырой результат: `f28e5a7c6441ba62eeaef8ab337545c4f45ed9a1`.
+Исходный SHA: [`5c29c39e402c67105ca66ec4dd2a4cf84b285e39`](https://github.com/merksai/context-engineering-lab1/commit/5c29c39e402c67105ca66ec4dd2a4cf84b285e39).
+Сырой результат: [`f28e5a7c6441ba62eeaef8ab337545c4f45ed9a1`](https://github.com/merksai/context-engineering-lab1/commit/f28e5a7c6441ba62eeaef8ab337545c4f45ed9a1).
 Начало: 2026-12-11T19:58:03.977370+00:00.
 Завершение агента: 2026-12-11T20:00:42.913674+00:00.
 Сессия завершена: True; exit 0.
