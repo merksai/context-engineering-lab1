@@ -4,6 +4,7 @@ import { HttpUserPayload } from '@application/api/http-rest/auth/type/HttpAuthTy
 import { HttpRestApiModelCreatePostBody } from '@application/api/http-rest/controller/documentation/post/HttpRestApiModelCreatePostBody';
 import { HttpRestApiModelEditPostBody } from '@application/api/http-rest/controller/documentation/post/HttpRestApiModelEditPostBody';
 import { HttpRestApiModelGetPostListQuery } from '@application/api/http-rest/controller/documentation/post/HttpRestApiModelGetPostListQuery';
+import { HttpRestApiModelGetMinePostListQuery } from '@application/api/http-rest/controller/documentation/post/HttpRestApiModelGetMinePostListQuery';
 import { HttpRestApiResponsePost } from '@application/api/http-rest/controller/documentation/post/HttpRestApiResponsePost';
 import { HttpRestApiResponsePostList } from '@application/api/http-rest/controller/documentation/post/HttpRestApiResponsePostList';
 import { CoreApiResponse } from '@core/common/api/CoreApiResponse';
@@ -127,10 +128,16 @@ export class PostController {
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
   @ApiResponse({status: HttpStatus.OK, type: HttpRestApiResponsePostList})
-  public async getMinePostList(@HttpUser() user: HttpUserPayload): Promise<CoreApiResponse<PostUseCaseDto[]>> {
+  public async getMinePostList(
+    @HttpUser() user: HttpUserPayload,
+    @Query() query: HttpRestApiModelGetMinePostListQuery
+  ): Promise<CoreApiResponse<PostUseCaseDto[]>> {
     const adapter: GetPostListAdapter = await GetPostListAdapter.new({
       executorId: user.id,
       ownerId: user.id,
+      page     : typeof query.page === 'undefined' ? 1 : query.page,
+      limit    : typeof query.limit === 'undefined' ? 20 : query.limit,
+      status   : query.status,
     });
     const posts: PostUseCaseDto[] = await this.getPostListUseCase.execute(adapter);
     this.setFileStorageBasePath(posts);

@@ -2,6 +2,7 @@ export type RepositoryFindOptions = {
   includeRemoved?: boolean
   limit?: number;
   offset?: number;
+  orderByCreatedAtDesc?: boolean;
 };
 
 export type RepositoryUpdateManyOptions = {

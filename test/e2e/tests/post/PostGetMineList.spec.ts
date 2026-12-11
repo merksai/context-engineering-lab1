@@ -2,6 +2,8 @@ import { Code } from '@core/common/code/Code';
 import { PostStatus } from '@core/common/enums/PostEnums';
 import { UserRole } from '@core/common/enums/UserEnums';
 import { Post } from '@core/domain/post/entity/Post';
+import { PostDITokens } from '@core/domain/post/di/PostDITokens';
+import { PostRepositoryPort } from '@core/domain/post/port/persistence/PostRepositoryPort';
 import { PostUseCaseDto } from '@core/domain/post/usecase/dto/PostUseCaseDto';
 import { User } from '@core/domain/user/entity/User';
 import { HttpStatus } from '@nestjs/common';
@@ -39,6 +41,50 @@ describe('Post.GetMineList', () => {
   
     test('When author requests own post list, expect it returns all author\'s posts', async () => {
       await expectItReturnsListWithMinePosts(UserRole.AUTHOR, testServer, userFixture, postFixture);
+    });
+
+    test('When author filters and paginates own posts, expect filtering happens before pagination', async () => {
+      const executor: User = await userFixture.insertUser({role: UserRole.AUTHOR, email: `${v4()}@email.com`, password: v4()});
+      const otherUser: User = await userFixture.insertUser({role: UserRole.AUTHOR, email: `${v4()}@email.com`, password: v4()});
+      const {accessToken} = await AuthFixture.loginUser({id: executor.getId()});
+
+      const firstDraft: Post = await postFixture.insertPost({owner: executor, status: PostStatus.DRAFT, withImage: false});
+      const published: Post = await postFixture.insertPost({owner: executor, status: PostStatus.PUBLISHED, withImage: false});
+      const secondDraft: Post = await postFixture.insertPost({owner: executor, status: PostStatus.DRAFT, withImage: false});
+      const removed: Post = await postFixture.insertPost({owner: executor, status: PostStatus.DRAFT, withImage: false});
+      const otherDraft: Post = await postFixture.insertPost({owner: otherUser, status: PostStatus.DRAFT, withImage: false});
+
+      await testServer.testingModule.get<PostRepositoryPort>(PostDITokens.PostRepository).removePost(removed);
+
+      const response: supertest.Response = await supertest(testServer.serverApplication.getHttpServer())
+        .get('/posts/mine?page=2&limit=1&status=DRAFT')
+        .set('x-api-token', accessToken)
+        .expect(HttpStatus.OK);
+
+      const expectedDrafts: Post[] = [firstDraft, secondDraft].sort(comparePosts);
+      ResponseExpect.codeAndMessage(response.body, {code: Code.SUCCESS.code, message: Code.SUCCESS.message});
+      expect(response.body.data).toHaveLength(1);
+      expect(response.body.data[0].id).toBe(expectedDrafts[1].getId());
+      expect(response.body.data[0].status).toBe(PostStatus.DRAFT);
+      expect(response.body.data[0].id).not.toBe(published.getId());
+      expect(response.body.data[0].id).not.toBe(removed.getId());
+      expect(response.body.data[0].id).not.toBe(otherDraft.getId());
+    });
+
+    test('When author sends invalid pagination or status, expect use-case validation error', async () => {
+      const executor: User = await userFixture.insertUser({role: UserRole.AUTHOR, email: `${v4()}@email.com`, password: v4()});
+      const {accessToken} = await AuthFixture.loginUser({id: executor.getId()});
+
+      const response: supertest.Response = await supertest(testServer.serverApplication.getHttpServer())
+        .get('/posts/mine?page=0&limit=101&status=ARCHIVED')
+        .set('x-api-token', accessToken)
+        .expect(HttpStatus.OK);
+
+      ResponseExpect.codeAndMessage(response.body, {
+        code: Code.USE_CASE_PORT_VALIDATION_ERROR.code,
+        message: Code.USE_CASE_PORT_VALIDATION_ERROR.message
+      });
+      ResponseExpect.data({response: response.body}, null);
     });
   
     test('When admin requests own post list, expect it returns "ACCESS_DENIED_ERROR" response', async () => {
@@ -121,6 +167,14 @@ async function expectItReturnsListWithMinePosts(
   expect(receivedPostList.length).toBe(expectedPostList.length);
   expect(receivedPostList).toEqual(expect.arrayContaining(expectedPostList));
   expect(receivedPostList).toEqual(expect.not.arrayContaining(notExpectedPostList));
+}
+
+function comparePosts(left: Post, right: Post): number {
+  const createdAtDifference: number = right.getCreatedAt().getTime() - left.getCreatedAt().getTime();
+  if (createdAtDifference) {
+    return createdAtDifference;
+  }
+  return right.getId() > left.getId() ? 1 : -1;
 }
 
 function buildExpectedPostDto(post: Post, owner: User): Record<string, unknown> {

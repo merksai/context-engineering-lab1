@@ -49,6 +49,23 @@ describe('GetPostListService', () => {
       expect(resultPostUseCaseDtos.length).toBe(1);
       expect(resultPostUseCaseDtos[0]).toEqual(expectedPostUseCaseDto);
     });
+
+    test('Expect it passes pagination options to repository', async () => {
+      const mockPost: Post = await createPost();
+      const findPostsSpy: jest.SpyInstance = jest.spyOn(postRepository, 'findPosts').mockResolvedValue([mockPost]);
+
+      await getPostListService.execute({
+        executorId: mockPost.getOwner().getId(),
+        ownerId: mockPost.getOwner().getId(),
+        page: 3,
+        limit: 10,
+      });
+
+      expect(findPostsSpy).toHaveBeenCalledWith(
+        {ownerId: mockPost.getOwner().getId(), status: undefined},
+        {limit: 10, offset: 20, orderByCreatedAtDesc: true}
+      );
+    });
     
   });
   

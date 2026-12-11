@@ -14,7 +14,11 @@ export class GetPostListService implements GetPostListUseCase {
     const posts: Post[] = await this.postRepository.findPosts({
       ownerId: payload.ownerId,
       status: payload.status,
-    });
+    }, payload.page && payload.limit ? {
+      limit: payload.limit,
+      offset: (payload.page - 1) * payload.limit,
+      orderByCreatedAtDesc: true,
+    } : undefined);
     
     return PostUseCaseDto.newListFromPosts(posts);
   }
