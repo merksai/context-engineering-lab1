@@ -1,0 +1,2 @@
+2026-12-11T19:59:36.584787Z  WARN codex_sandboxing::violation: recorded sandbox violation: resource=filesystem backend=seatbelt reason=operation_not_permitted path=unknown
+2026-12-11T20:00:27.936390Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"`/bin/zsh -lc 'rm -rf .jest-cache && git diff --check && git status --short && git diff --stat'` rejected: rm -f style commands are not permitted. Use a safer approach\")" }
