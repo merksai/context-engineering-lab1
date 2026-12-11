@@ -4,6 +4,7 @@ export class UserDITokens {
   
   public static readonly CreateUserUseCase: unique symbol  = Symbol('CreateUserUseCase');
   public static readonly GetUserUseCase: unique symbol     = Symbol('GetUserUseCase');
+  public static readonly ChangeUserEmailUseCase: unique symbol = Symbol('ChangeUserEmailUseCase');
   
   // Handlers
   

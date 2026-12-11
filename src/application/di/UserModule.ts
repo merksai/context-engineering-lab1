@@ -3,6 +3,7 @@ import { UserDITokens } from '@core/domain/user/di/UserDITokens';
 import { HandleGetUserPreviewQueryService } from '@core/service/user/handler/HandleGetUserPreviewQueryService';
 import { CreateUserService } from '@core/service/user/usecase/CreateUserService';
 import { GetUserService } from '@core/service/user/usecase/GetUserService';
+import { ChangeUserEmailService } from '@core/service/user/usecase/ChangeUserEmailService';
 import { TypeOrmUserRepositoryAdapter } from '@infrastructure/adapter/persistence/typeorm/repository/user/TypeOrmUserRepositoryAdapter';
 import { NestWrapperGetUserPreviewQueryHandler } from '@infrastructure/handler/user/NestWrapperGetUserPreviewQueryHandler';
 import { Module, Provider } from '@nestjs/common';
@@ -26,6 +27,11 @@ const useCaseProviders: Provider[] = [
     provide   : UserDITokens.GetUserUseCase,
     useFactory: (userRepository) => new GetUserService(userRepository),
     inject    : [UserDITokens.UserRepository]
+  },
+  {
+    provide: UserDITokens.ChangeUserEmailUseCase,
+    useFactory: (userRepository) => new ChangeUserEmailService(userRepository),
+    inject: [UserDITokens.UserRepository]
   },
 ];
 

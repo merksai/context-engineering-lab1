@@ -2,6 +2,7 @@ import { HttpAuth } from '@application/api/http-rest/auth/decorator/HttpAuth';
 import { HttpUser } from '@application/api/http-rest/auth/decorator/HttpUser';
 import { HttpUserPayload } from '@application/api/http-rest/auth/type/HttpAuthTypes';
 import { HttpRestApiModelCreateUserBody } from '@application/api/http-rest/controller/documentation/user/HttpRestApiModelCreateUserBody';
+import { HttpRestApiModelChangeUserEmailBody } from '@application/api/http-rest/controller/documentation/user/HttpRestApiModelChangeUserEmailBody';
 import { HttpRestApiResponseUser } from '@application/api/http-rest/controller/documentation/user/HttpRestApiResponseUser';
 import { CoreApiResponse } from '@core/common/api/CoreApiResponse';
 import { UserRole } from '@core/common/enums/UserEnums';
@@ -9,9 +10,11 @@ import { UserDITokens } from '@core/domain/user/di/UserDITokens';
 import { CreateUserUseCase } from '@core/domain/user/usecase/CreateUserUseCase';
 import { UserUseCaseDto } from '@core/domain/user/usecase/dto/UserUseCaseDto';
 import { GetUserUseCase } from '@core/domain/user/usecase/GetUserUseCase';
+import { ChangeUserEmailUseCase } from '@core/domain/user/usecase/ChangeUserEmailUseCase';
 import { CreateUserAdapter } from '@infrastructure/adapter/usecase/user/CreateUserAdapter';
 import { GetUserAdapter } from '@infrastructure/adapter/usecase/user/GetUserAdapter';
-import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Post } from '@nestjs/common';
+import { ChangeUserEmailAdapter } from '@infrastructure/adapter/usecase/user/ChangeUserEmailAdapter';
+import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiBody, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 @Controller('users')
@@ -24,6 +27,8 @@ export class UserController {
     
     @Inject(UserDITokens.GetUserUseCase)
     private readonly getUserUseCase: GetUserUseCase,
+    @Inject(UserDITokens.ChangeUserEmailUseCase)
+    private readonly changeUserEmailUseCase: ChangeUserEmailUseCase,
   ) {}
   
   @Post('account')
@@ -43,6 +48,18 @@ export class UserController {
     const createdUser: UserUseCaseDto = await this.createUserUseCase.execute(adapter);
     
     return CoreApiResponse.success(createdUser);
+  }
+
+  @Patch('me/email')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @HttpAuth(UserRole.AUTHOR, UserRole.ADMIN, UserRole.GUEST)
+  @ApiBody({type: HttpRestApiModelChangeUserEmailBody})
+  @ApiResponse({status: HttpStatus.OK, type: HttpRestApiResponseUser})
+  public async changeMyEmail(@HttpUser() user: HttpUserPayload, @Body() body: HttpRestApiModelChangeUserEmailBody): Promise<CoreApiResponse<UserUseCaseDto>> {
+    const adapter: ChangeUserEmailAdapter = await ChangeUserEmailAdapter.new({userId: user.id, currentPassword: body.currentPassword, newEmail: body.newEmail});
+    const changedUser: UserUseCaseDto = await this.changeUserEmailUseCase.execute(adapter);
+    return CoreApiResponse.success(changedUser);
   }
   
   @Get('me')
