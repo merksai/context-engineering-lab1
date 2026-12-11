@@ -36,6 +36,35 @@ describe('Post.GetMineList', () => {
   });
   
   describe('GET /posts/mine', () => {
+
+    test('filters by status before applying pagination', async () => {
+      const executor: User = await userFixture.insertUser({role: UserRole.AUTHOR, email: `${v4()}@email.com`, password: v4()});
+      const {accessToken} = await AuthFixture.loginUser({id: executor.getId()});
+      await postFixture.insertPost({owner: executor, status: PostStatus.DRAFT, withImage: false});
+      await postFixture.insertPost({owner: executor, status: PostStatus.PUBLISHED, withImage: false});
+
+      const response: supertest.Response = await supertest(testServer.serverApplication.getHttpServer())
+        .get('/posts/mine?page=1&limit=1&status=DRAFT')
+        .set('x-api-token', accessToken)
+        .expect(HttpStatus.OK);
+
+      ResponseExpect.codeAndMessage(response.body, {code: Code.SUCCESS.code, message: Code.SUCCESS.message});
+      expect(response.body.data).toHaveLength(1);
+      expect(response.body.data[0].status).toBe(PostStatus.DRAFT);
+      expect(response.body.data[0].owner.id).toBe(executor.getId());
+    });
+
+    test('rejects invalid pagination and status values', async () => {
+      const executor: User = await userFixture.insertUser({role: UserRole.AUTHOR, email: `${v4()}@email.com`, password: v4()});
+      const {accessToken} = await AuthFixture.loginUser({id: executor.getId()});
+      for (const query of ['page=0', 'limit=101', 'page=1.5', 'status=UNKNOWN']) {
+        const response: supertest.Response = await supertest(testServer.serverApplication.getHttpServer())
+          .get(`/posts/mine?${query}`)
+          .set('x-api-token', accessToken)
+          .expect(HttpStatus.OK);
+        expect(response.body.code).toBe(Code.USE_CASE_PORT_VALIDATION_ERROR.code);
+      }
+    });
   
     test('When author requests own post list, expect it returns all author\'s posts', async () => {
       await expectItReturnsListWithMinePosts(UserRole.AUTHOR, testServer, userFixture, postFixture);

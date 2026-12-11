@@ -49,7 +49,10 @@ export class TypeOrmPostRepositoryAdapter extends BaseRepository<TypeOrmPost> im
       query.limit(options.limit);
     }
     if (options.offset) {
-      query.limit(options.offset);
+      query.offset(options.offset);
+    }
+    if (options.orderByCreatedAtAndIdDesc) {
+      query.orderBy(`"${this.postAlias}"."createdAt"`, 'DESC').addOrderBy(`"${this.postAlias}"."id"`, 'DESC');
     }
     
     const ormPosts: TypeOrmPost[] = await query.getMany();
