@@ -1,3 +1,6 @@
+import { HttpRestApiModelChangeUserEmailBody } from '@application/api/http-rest/controller/documentation/user/HttpRestApiModelChangeUserEmailBody';
+import { ChangeUserEmailUseCase } from '@core/domain/user/usecase/ChangeUserEmailUseCase';
+import { ChangeUserEmailAdapter } from '@infrastructure/adapter/usecase/user/ChangeUserEmailAdapter';
 import { HttpAuth } from '@application/api/http-rest/auth/decorator/HttpAuth';
 import { HttpUser } from '@application/api/http-rest/auth/decorator/HttpUser';
 import { HttpUserPayload } from '@application/api/http-rest/auth/type/HttpAuthTypes';
@@ -15,7 +18,7 @@ import { ExportUserDataAdapter } from '@infrastructure/adapter/usecase/user/Expo
 import { PostStatus } from '@core/common/enums/PostEnums';
 import { CreateUserAdapter } from '@infrastructure/adapter/usecase/user/CreateUserAdapter';
 import { GetUserAdapter } from '@infrastructure/adapter/usecase/user/GetUserAdapter';
-import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Post, Query, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Patch, Post, Query, Res } from '@nestjs/common';
 import { Response } from 'express';
 import { resolve } from 'url';
 import { FileStorageConfig } from '@infrastructure/config/FileStorageConfig';
@@ -24,17 +27,19 @@ import { ApiBearerAuth, ApiBody, ApiQuery, ApiResponse, ApiTags } from '@nestjs/
 @Controller('users')
 @ApiTags('users')
 export class UserController {
-  
+
   constructor(
     @Inject(UserDITokens.CreateUserUseCase)
     private readonly createUserUseCase: CreateUserUseCase,
-    
+
     @Inject(UserDITokens.GetUserUseCase)
     private readonly getUserUseCase: GetUserUseCase,
     @Inject(UserDITokens.ExportUserDataUseCase)
     private readonly exportUserDataUseCase: ExportUserDataUseCase,
+    @Inject(UserDITokens.ChangeUserEmailUseCase)
+    private readonly changeUserEmailUseCase: ChangeUserEmailUseCase,
   ) {}
-  
+
   @Post('account')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
@@ -48,10 +53,22 @@ export class UserController {
       role       : body.role,
       password   : body.password
     });
-    
+
     const createdUser: UserUseCaseDto = await this.createUserUseCase.execute(adapter);
-    
+
     return CoreApiResponse.success(createdUser);
+  }
+
+  @Patch('me/email')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @HttpAuth(UserRole.AUTHOR, UserRole.ADMIN, UserRole.GUEST)
+  @ApiBody({type: HttpRestApiModelChangeUserEmailBody})
+  @ApiResponse({status: HttpStatus.OK, type: HttpRestApiResponseUser})
+  public async changeMyEmail(@HttpUser() user: HttpUserPayload, @Body() body: HttpRestApiModelChangeUserEmailBody): Promise<CoreApiResponse<UserUseCaseDto>> {
+    const adapter: ChangeUserEmailAdapter = await ChangeUserEmailAdapter.new({userId: user.id, currentPassword: body.currentPassword, newEmail: body.newEmail});
+    const changedUser: UserUseCaseDto = await this.changeUserEmailUseCase.execute(adapter);
+    return CoreApiResponse.success(changedUser);
   }
 
   @Get('me/export')
@@ -67,7 +84,7 @@ export class UserController {
     response.setHeader('Content-Disposition', 'attachment; filename="user-export.json"');
     return CoreApiResponse.success(data);
   }
-  
+
   @Get('me')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
@@ -76,8 +93,8 @@ export class UserController {
   public async getMe(@HttpUser() httpUser: HttpUserPayload): Promise<CoreApiResponse<UserUseCaseDto>> {
     const adapter: GetUserAdapter = await GetUserAdapter.new({userId: httpUser.id});
     const user: UserUseCaseDto = await this.getUserUseCase.execute(adapter);
-    
+
     return CoreApiResponse.success(user);
   }
-  
+
 }

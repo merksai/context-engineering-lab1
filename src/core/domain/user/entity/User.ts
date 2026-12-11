@@ -17,7 +17,7 @@ export class User extends Entity<string> implements RemovableEntity {
   private lastName: string;
   
   @IsEmail()
-  private readonly email: string;
+  private email: string;
   
   @IsEnum(UserRole)
   private readonly role: UserRole;
@@ -107,6 +107,10 @@ export class User extends Entity<string> implements RemovableEntity {
     }
     if (payload.lastName) {
       this.lastName = payload.lastName;
+      this.editedAt = currentDate;
+    }
+    if (payload.email) {
+      this.email = payload.email;
       this.editedAt = currentDate;
     }
     

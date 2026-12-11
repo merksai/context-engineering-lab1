@@ -2,9 +2,13 @@ import { RepositoryFindOptions } from '@core/common/persistence/RepositoryOption
 import { Optional } from '@core/common/type/CommonTypes';
 import { User } from '@core/domain/user/entity/User';
 
+export type UserRepositoryFindOptions = RepositoryFindOptions & {
+  caseInsensitiveEmail?: boolean;
+};
+
 export interface UserRepositoryPort {
 
-  findUser(by: {id?: string, email?: string}, options?: RepositoryFindOptions): Promise<Optional<User>>;
+  findUser(by: {id?: string, email?: string}, options?: UserRepositoryFindOptions): Promise<Optional<User>>;
   
   countUsers(by: {id?: string, email?: string}, options?: RepositoryFindOptions): Promise<number>;
   

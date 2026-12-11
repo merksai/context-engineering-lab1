@@ -1,7 +1,7 @@
 import { RepositoryFindOptions } from '@core/common/persistence/RepositoryOptions';
 import { Nullable, Optional } from '@core/common/type/CommonTypes';
 import { User } from '@core/domain/user/entity/User';
-import { UserRepositoryPort } from '@core/domain/user/port/persistence/UserRepositoryPort';
+import { UserRepositoryFindOptions, UserRepositoryPort } from '@core/domain/user/port/persistence/UserRepositoryPort';
 import { TypeOrmUserMapper } from '@infrastructure/adapter/persistence/typeorm/entity/user/mapper/TypeOrmUserMapper';
 import { TypeOrmUser } from '@infrastructure/adapter/persistence/typeorm/entity/user/TypeOrmUser';
 import { EntityRepository, InsertResult, SelectQueryBuilder } from 'typeorm';
@@ -14,12 +14,12 @@ export class TypeOrmUserRepositoryAdapter extends BaseRepository<TypeOrmUser> im
   
   private readonly excludeRemovedUserClause: string = `"${this.userAlias}"."removedAt" IS NULL`;
   
-  public async findUser(by: {id?: string, email?: string}, options: RepositoryFindOptions = {}): Promise<Optional<User>> {
+  public async findUser(by: {id?: string, email?: string}, options: UserRepositoryFindOptions = {}): Promise<Optional<User>> {
     let domainEntity: Optional<User>;
     
     const query: SelectQueryBuilder<TypeOrmUser> = this.buildUserQueryBuilder();
     
-    this.extendQueryWithByProperties(by, query);
+    this.extendQueryWithByProperties(by, query, options.caseInsensitiveEmail);
     
     if (!options.includeRemoved) {
       query.andWhere(this.excludeRemovedUserClause);
@@ -72,12 +72,15 @@ export class TypeOrmUserRepositoryAdapter extends BaseRepository<TypeOrmUser> im
       .select();
   }
   
-  private extendQueryWithByProperties(by: {id?: string, email?: string}, query: SelectQueryBuilder<TypeOrmUser>): void {
+  private extendQueryWithByProperties(by: {id?: string, email?: string}, query: SelectQueryBuilder<TypeOrmUser>, caseInsensitiveEmail: boolean = false): void {
     if (by.id) {
       query.andWhere(`"${this.userAlias}"."id" = :id`, {id: by.id});
     }
     if (by.email) {
-      query.andWhere(`"${this.userAlias}"."email" = :email`, {email: by.email});
+      const emailClause: string = caseInsensitiveEmail
+        ? `LOWER("${this.userAlias}"."email") = LOWER(:email)`
+        : `"${this.userAlias}"."email" = :email`;
+      query.andWhere(emailClause, {email: by.email});
     }
   }
   
