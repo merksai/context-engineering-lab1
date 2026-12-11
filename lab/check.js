@@ -7,7 +7,7 @@ const cp = require('child_process');
 
 const RULES = {
   R01: 'Core imports do not depend on outer layers, Nest or TypeORM',
-  R02: 'REST controllers do not import repositories or core services',
+  R02: 'REST controllers delegate scenarios to a use case; orchestration belongs in services',
   R03: 'Input adapters validate through their async factory before execute',
   R04: 'Core business errors use Exception.new with Code',
   R05: 'REST routes declare and return CoreApiResponse.success',
@@ -39,12 +39,13 @@ function main(argv) {
   const comparison = compare(before.violations, after.violations);
   const parserErrors = [...before.parserErrors.map(e => ({snapshot: 'base', ...e})), ...after.parserErrors.map(e => ({snapshot: 'current', ...e}))];
   const report = {
-    schemaVersion: 1, repo, base, rules: RULES,
+    schemaVersion: 1, checkerVersion: 2, repo, base, rules: RULES,
     scope: {baseFiles: filesAtBase.length, currentFiles: currentFiles.length, paths: 'Tracked and untracked non-ignored src/**/*.ts; base uses git show. Deleted files omitted from current.', excluded: ['node_modules', 'test', '*.d.ts'], parser: `TypeScript ${ts.version}`},
     bounds: [
       'Syntax AST only; no compiler type checking, model grading or control-flow proof.',
       'Known @core/@application/@infrastructure aliases and relative imports; literal import/export/require/dynamic-import sources.',
-      'R02 checks dependency imports, not runtime service location or objects obtained through unrelated factories.',
+      'R02 checks dependency imports and unconditional direct calls to distinct injected use-case contracts within one REST route (one orchestration finding per route).',
+      'R02 scans top-level variable initializers, expression statements and returns, including Promise.all inputs. It skips nested functions, conditional expressions, short-circuit operands and branch/loop/try statements; aliases and helper calls are not followed. It does not infer arbitrary business logic from map/sort or statement counts.',
       'R03 factories use direct top-level return of an identifier with a preceding awaited identifier.validate(); controller execute accepts a preceding const = await Adapter.new(...) or inline await Adapter.new(...).',
       'R03 does not prove all branches, validate the validator implementation, or follow aliases, assignments or helper functions.',
       'R04 checks core throw expressions, direct raw Error/HTTP exception construction and Exception.new object-literal code; CoreAssert generic throw helper is exempt.',
@@ -281,6 +282,29 @@ function inspect(ts, entries) {
       for (const m of n.members.filter(ts.isMethodDeclaration)) {
         if (!mods(m, ts.SyntaxKind.PrivateKeyword) && !mods(m, ts.SyntaxKind.ProtectedKeyword) && ((controller) || (implementsUseCase && name(m) === 'execute'))) checkResult(f, m, m.type);
         if (!controller || !route(f, m)) continue;
+        // A route that unconditionally combines distinct use cases owns the scenario.
+        // Inspect only direct expressions; mutually exclusive HTTP dispatch is not
+        // evidence of composition. Contract identity also avoids counting aliases
+        // or repeated calls to the same dependency as distinct scenarios.
+        const composed = new Map();
+        const scanComposition = node => {
+          if (!node || ts.isFunctionLike(node) || ts.isClassLike(node) || ts.isConditionalExpression(node)) return;
+          if (ts.isBinaryExpression(node) && [ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken].includes(node.operatorToken.kind)) return;
+          if (ts.isCallExpression(node) && !node.questionDotToken && ts.isPropertyAccessExpression(node.expression) && !node.expression.questionDotToken && node.expression.name.text === 'execute') {
+            const owner = node.expression.expression;
+            if (ts.isPropertyAccessExpression(owner) && !owner.questionDotToken && owner.expression.kind === ts.SyntaxKind.ThisKeyword) {
+              const contract = useCaseFields.get(owner.name.text);
+              if (contract) composed.set(contract.key, contract.name);
+            }
+          }
+          ts.forEachChild(node, scanComposition);
+        };
+        for (const statement of m.body ? m.body.statements : []) {
+          if (ts.isVariableStatement(statement)) for (const d of statement.declarationList.declarations) scanComposition(d.initializer);
+          else if (ts.isExpressionStatement(statement) || ts.isReturnStatement(statement)) scanComposition(statement.expression);
+          if (ts.isReturnStatement(statement) || ts.isThrowStatement(statement)) break;
+        }
+        if (composed.size > 1) add(f, m, 'R02', 'controller-orchestration', [...composed.values()].sort().join(', '), 'Route unconditionally composes distinct use-case contracts; move scenario orchestration to a service.');
         if (!coreResponseType(f, m.type)) add(f, m, 'R05', 'response-type', name(m), 'Route must declare CoreApiResponse, optionally inside Promise.');
         const returns = topReturns(m.body);
         if (!returns.length) add(f, m, 'R05', 'success-return', '<missing>', 'Route has no explicit CoreApiResponse.success return.');

@@ -37,6 +37,52 @@ mutation('core imports infrastructure', core, s => s + "\nimport { X } from '@in
 mutation('core imports Nest via require', core, s => s + "\nconst outer = require('@nestjs/common');\n", 'R01');
 mutation('controller imports repository port', ctrl, s => s + "\nimport { PostRepositoryPort } from '@core/domain/post/port/persistence/PostRepositoryPort';\n", 'R02');
 mutation('controller imports core service', ctrl, s => s + "\nimport { GetPostService } from '@core/service/post/usecase/GetPostService';\n", 'R02');
+
+// Generic composition fixtures use existing contracts from one domain. No task
+// names, export fields or baseline snapshots participate in the detection rule.
+const compositionFile = 'src/application/api/http-rest/controller/ExampleController.ts';
+const compositionHeader = `
+import { Controller, Get, Inject } from '@nestjs/common';
+import { CoreApiResponse } from '@core/common/api/CoreApiResponse';
+import { PostDITokens } from '@core/domain/post/di/PostDITokens';
+import { CreatePostUseCase } from '@core/domain/post/usecase/CreatePostUseCase';
+import { GetPostUseCase as LookupContract } from '@core/domain/post/usecase/GetPostUseCase';
+import { CreatePostAdapter } from '@infrastructure/adapter/usecase/post/CreatePostAdapter';
+import { GetPostAdapter } from '@infrastructure/adapter/usecase/post/GetPostAdapter';
+@Controller('examples')
+export class ExampleController {
+  constructor(
+    @Inject(PostDITokens.CreatePostUseCase) private readonly writer: CreatePostUseCase,
+    @Inject(PostDITokens.GetPostUseCase) private readonly reader: LookupContract,
+    @Inject(PostDITokens.GetPostUseCase) private readonly alias: LookupContract,
+  ) {}
+`;
+const writeCall = 'this.writer.execute(await CreatePostAdapter.new({}))';
+const readCall = 'this.reader.execute(await GetPostAdapter.new({}))';
+const routeMethod = (body, method = 'run') => `@Get('${method}') public async ${method}(): Promise<CoreApiResponse<unknown>> { ${body} }`;
+function compositionCase(label, methods, expected) {
+  const changed = new Map(source);
+  changed.set(compositionFile, compositionHeader + methods + '\n}');
+  const scan = inspect(ts, [...changed]);
+  assert.equal(scan.parserErrors.length, 0, label);
+  const delta = compare(original.violations, scan.violations).introduced;
+  assert.equal(delta.filter(v => v.rule === 'R02' && v.kind === 'controller-orchestration').length, expected, label);
+  assert.equal(delta.length, expected, `${label}: unexpected other findings`);
+  results.push({label, expectedOrchestration: expected, introduced: delta.length});
+}
+compositionCase('R02 sequential distinct contracts, one finding per route', routeMethod(`const a = await ${writeCall}; const b = await ${readCall}; return CoreApiResponse.success([a,b]);`), 1);
+compositionCase('R02 Promise.all composes distinct contracts', routeMethod(`const data = await Promise.all([${writeCall}, ${readCall}]); return CoreApiResponse.success(data);`), 1);
+compositionCase('R02 direct expression and return composition', routeMethod(`await ${writeCall}; return CoreApiResponse.success(await ${readCall});`), 1);
+compositionCase('R02 repeated calls to the same contract are not distinct', routeMethod(`const a = await ${readCall}; const b = await ${readCall}; return CoreApiResponse.success([a,b]);`), 0);
+compositionCase('R02 injected aliases of one contract are not distinct', routeMethod(`const a = await ${readCall}; const b = await this.alias.execute(await GetPostAdapter.new({})); return CoreApiResponse.success([a,b]);`), 0);
+compositionCase('R02 independent routes do not compose one scenario', routeMethod(`return CoreApiResponse.success(await ${writeCall});`) + routeMethod(`return CoreApiResponse.success(await ${readCall});`, 'other'), 0);
+compositionCase('R02 mutually exclusive HTTP dispatch is not composition', routeMethod(`if (true) { return CoreApiResponse.success(await ${readCall}); } else { return CoreApiResponse.success(await ${writeCall}); }`), 0);
+compositionCase('R02 conditional expression is excluded', routeMethod(`return CoreApiResponse.success(true ? await ${readCall} : await ${writeCall});`), 0);
+compositionCase('R02 short-circuit dispatch is excluded', routeMethod(`false && await ${readCall}; return CoreApiResponse.success(await ${writeCall});`), 0);
+compositionCase('R02 nested callbacks are not unconditional calls', routeMethod(`const load = async () => await ${readCall}; return CoreApiResponse.success(await ${writeCall});`), 0);
+compositionCase('R02 response mapping and sorting alone are not orchestration', routeMethod(`const data = await ${readCall}; const rows = [data].map(x => x).sort(); return CoreApiResponse.success(rows);`), 0);
+compositionCase('R02 unreachable code after return is ignored', routeMethod(`return CoreApiResponse.success(await ${readCall}); await ${writeCall};`), 0);
+
 mutation('adapter loses base', adapter, s => s.replace('extends UseCaseValidatableAdapter ', ''), 'R03', 'adapter-base');
 mutation('adapter loses port', adapter, s => s.replace(' implements CreatePostPort', ''), 'R03', 'adapter-port');
 mutation('factory loses async', adapter, s => s.replace('static async new', 'static new'), 'R03', 'async-factory');
