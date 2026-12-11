@@ -9,10 +9,17 @@ import { UserDITokens } from '@core/domain/user/di/UserDITokens';
 import { CreateUserUseCase } from '@core/domain/user/usecase/CreateUserUseCase';
 import { UserUseCaseDto } from '@core/domain/user/usecase/dto/UserUseCaseDto';
 import { GetUserUseCase } from '@core/domain/user/usecase/GetUserUseCase';
+import { ExportUserDataUseCase } from '@core/domain/user/usecase/ExportUserDataUseCase';
+import { UserExportDto } from '@core/domain/user/usecase/dto/UserExportDto';
+import { ExportUserDataAdapter } from '@infrastructure/adapter/usecase/user/ExportUserDataAdapter';
+import { PostStatus } from '@core/common/enums/PostEnums';
 import { CreateUserAdapter } from '@infrastructure/adapter/usecase/user/CreateUserAdapter';
 import { GetUserAdapter } from '@infrastructure/adapter/usecase/user/GetUserAdapter';
-import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Post } from '@nestjs/common';
-import { ApiBearerAuth, ApiBody, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Post, Query, Res } from '@nestjs/common';
+import { Response } from 'express';
+import { resolve } from 'url';
+import { FileStorageConfig } from '@infrastructure/config/FileStorageConfig';
+import { ApiBearerAuth, ApiBody, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 @Controller('users')
 @ApiTags('users')
@@ -24,6 +31,8 @@ export class UserController {
     
     @Inject(UserDITokens.GetUserUseCase)
     private readonly getUserUseCase: GetUserUseCase,
+    @Inject(UserDITokens.ExportUserDataUseCase)
+    private readonly exportUserDataUseCase: ExportUserDataUseCase,
   ) {}
   
   @Post('account')
@@ -43,6 +52,20 @@ export class UserController {
     const createdUser: UserUseCaseDto = await this.createUserUseCase.execute(adapter);
     
     return CoreApiResponse.success(createdUser);
+  }
+
+  @Get('me/export')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @HttpAuth(UserRole.AUTHOR, UserRole.ADMIN, UserRole.GUEST)
+  @ApiQuery({name: 'status', enum: PostStatus, required: false})
+  public async exportMe(@HttpUser() user: HttpUserPayload, @Query() query: {status?: PostStatus}, @Res({passthrough: true}) response: Response): Promise<CoreApiResponse<UserExportDto>> {
+    const adapter: ExportUserDataAdapter = await ExportUserDataAdapter.new({userId: user.id, status: query.status});
+    const data: UserExportDto = await this.exportUserDataUseCase.execute(adapter);
+    data.media.forEach(item => item.url = resolve(FileStorageConfig.BASE_PATH, item.url));
+    response.setHeader('Content-Type', 'application/json');
+    response.setHeader('Content-Disposition', 'attachment; filename="user-export.json"');
+    return CoreApiResponse.success(data);
   }
   
   @Get('me')

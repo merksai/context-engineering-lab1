@@ -94,5 +94,6 @@ const handlerProviders: Provider[] = [
     ...useCaseProviders,
     ...handlerProviders,
   ]
+  , exports: [MediaDITokens.MediaRepository]
 })
 export class MediaModule {}

@@ -1,8 +1,13 @@
 import { UserController } from '@application/api/http-rest/controller/UserController';
+import { MediaModule } from '@application/di/MediaModule';
+import { PostModule } from '@application/di/PostModule';
+import { MediaDITokens } from '@core/domain/media/di/MediaDITokens';
+import { PostDITokens } from '@core/domain/post/di/PostDITokens';
 import { UserDITokens } from '@core/domain/user/di/UserDITokens';
 import { HandleGetUserPreviewQueryService } from '@core/service/user/handler/HandleGetUserPreviewQueryService';
 import { CreateUserService } from '@core/service/user/usecase/CreateUserService';
 import { GetUserService } from '@core/service/user/usecase/GetUserService';
+import { ExportUserDataService } from '@core/service/user/usecase/ExportUserDataService';
 import { TypeOrmUserRepositoryAdapter } from '@infrastructure/adapter/persistence/typeorm/repository/user/TypeOrmUserRepositoryAdapter';
 import { NestWrapperGetUserPreviewQueryHandler } from '@infrastructure/handler/user/NestWrapperGetUserPreviewQueryHandler';
 import { Module, Provider } from '@nestjs/common';
@@ -27,6 +32,7 @@ const useCaseProviders: Provider[] = [
     useFactory: (userRepository) => new GetUserService(userRepository),
     inject    : [UserDITokens.UserRepository]
   },
+  { provide: UserDITokens.ExportUserDataUseCase, useFactory: (users, posts, media) => new ExportUserDataService(users, posts, media), inject: [UserDITokens.UserRepository, PostDITokens.PostRepository, MediaDITokens.MediaRepository] },
 ];
 
 const handlerProviders: Provider[] = [
@@ -39,6 +45,7 @@ const handlerProviders: Provider[] = [
 ];
 
 @Module({
+  imports: [PostModule, MediaModule],
   controllers: [
     UserController
   ],
