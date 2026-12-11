@@ -1,4 +1,6 @@
 import { UserController } from '@application/api/http-rest/controller/UserController';
+import { MediaModule } from '@application/di/MediaModule';
+import { PostModule } from '@application/di/PostModule';
 import { UserDITokens } from '@core/domain/user/di/UserDITokens';
 import { HandleGetUserPreviewQueryService } from '@core/service/user/handler/HandleGetUserPreviewQueryService';
 import { CreateUserService } from '@core/service/user/usecase/CreateUserService';
@@ -39,6 +41,7 @@ const handlerProviders: Provider[] = [
 ];
 
 @Module({
+  imports: [MediaModule, PostModule],
   controllers: [
     UserController
   ],
