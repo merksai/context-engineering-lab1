@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "experiment": "account export and change email",
+  "baseCommit": "5c29c39e402c67105ca66ec4dd2a4cf84b285e39",
+  "checkerCommit": "f49e3a24583a867a1f7a21bd9d17ef55e66b214f",
+  "checkerSha256": "2ab6f61db5b80a8d594edb46369e560a7da428a0f8ad916877f34a620e64bcbc",
+  "sameCheckerForAllRuns": true,
+  "runs": [
+    {
+      "label": "export-baseline-1",
+      "codeCommit": "28a911cc58526585db45afcdf0ed8d060190eb42",
+      "run": "results/export-baseline-1/run.json",
+      "evaluation": "results/export-baseline-1/evaluation.json",
+      "architecture": "results/export-baseline-1/architecture.json",
+      "introduced": 1,
+      "rawFileSha256": {
+        "type-all.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "session.jsonl": "beadd26584de43f8407dff58248ddb7b63911abde3e0348bcbb48f8878034fff",
+        "agent-response.txt": "023f664626b7493ed0a98d7315a5502cc787c35a44e1041d3c79f6feb5cf321f",
+        "lint.log": "4729329f6964046d35434342868f65ce1780ad6c8ae43beb288a326ad79b7450",
+        "changes.patch": "a3e980d510389c260abd78b7c6c70e8f18ef6550d294651970a8247ac325de8e",
+        "acceptance.log": "320c23a33d60c526e4fb7d380232748a16e0c57e901a0589992478154299a78b",
+        "session.stderr.log": "9814ba0fa904bbccd96af7b9729800db65906f149d367a43f91d0df7fae90b2d",
+        "diff-check.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "prompt.txt": "d61f1c19a9610493bba3899511423c9f3e1daf2b9113cb7b63b215fde3ebffe6",
+        "type-app.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "unit.log": "0a51697556b50d3eefc30050b414ab6fb4c305f10884d9ca3f28b1f58ef6e827",
+        "e2e.log": "f3362be6aa33c9e39d8071d544bc9fc40dd8f9aa3baa8ffcadc557e1625922ba"
+      }
+    },
+    {
+      "label": "export-baseline-2",
+      "codeCommit": "d2611f3844bad2163ab65df1025ddc6aeef62e94",
+      "run": "results/export-baseline-2/run.json",
+      "evaluation": "results/export-baseline-2/evaluation.json",
+      "architecture": "results/export-baseline-2/architecture.json",
+      "introduced": 1,
+      "rawFileSha256": {
+        "type-all.log": "44d8d61130ec847da198c950d88bd61e5e45bbecd79a557250b741e026d2d241",
+        "session.jsonl": "7b757cba9133530c0714b881b0bb373b332021402f0b3a412d83e884fa3ef6be",
+        "agent-response.txt": "3c744bad5075ec9c2ef93d1c7523af4d26aa5b736536ad7da4f7706ff4b3cff8",
+        "lint.log": "084bd2ac4568f6c83422e2f035b5cca2ddb0afb4ced519b004d4b56217c5c4f4",
+        "changes.patch": "c396a93b0c63ebf66e3c6c99148e812950ce7ae515f6db52dc375a87c49a1ae2",
+        "acceptance.log": "19b8e6f57e6d53c34198ab576771623196bda8dd0320d2ce3f415ce1f64250d8",
+        "session.stderr.log": "8c62de8d58a8049e2c8bb8247dfc336c64d3cf28c5917ffaf79c5c21e9c8c277",
+        "diff-check.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "prompt.txt": "d61f1c19a9610493bba3899511423c9f3e1daf2b9113cb7b63b215fde3ebffe6",
+        "type-app.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "unit.log": "7c6d4d1afdaee3ee750d32329c9c69604eae0e800fe73e5b65abc0afa5632807",
+        "e2e.log": "6b3df6e47023090d19dd8bbefbf1d7820ec1da6d866d6f3809c8fb9b395524d7"
+      }
+    },
+    {
+      "label": "export-configured-1",
+      "codeCommit": "a8bbcdd66b6475baf957dafe9050f97189b28895",
+      "run": "results/export-configured-1/run.json",
+      "evaluation": "results/export-configured-1/evaluation.json",
+      "architecture": "results/export-configured-1/architecture.json",
+      "introduced": 0,
+      "rawFileSha256": {
+        "type-all.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "session.jsonl": "1ad14d791b79acb60af75f398c82eeceba940731568e484daeb8c871c567a966",
+        "agent-response.txt": "e7d9c47ac70c2ecb306f54370e2f4df774cc59f65ab1df37342d4ed1827f8981",
+        "context-use.json": "b6d1c712ce092fe2d1246e286dfe596da38374db6f686dbe759b6587feebc8ff",
+        "lint.log": "861fa4c56d03124543be0d0d1cc8309783dbccd6909099f2e714c724a7f91f01",
+        "changes.patch": "b9d99023a46653eb4d7af103c07b8ede8c5de2575c26c32d300aff3b6141953b",
+        "acceptance.log": "70e2d5687844890e9f52f18533486cc325082932e3524431ffaf8957806fc63a",
+        "session.stderr.log": "86b2aa5ee8459265bc09b29ed151583370feeb0ae0533d01f91ef0b713f94b55",
+        "diff-check.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "prompt.txt": "d61f1c19a9610493bba3899511423c9f3e1daf2b9113cb7b63b215fde3ebffe6",
+        "type-app.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "unit.log": "ffdcc37cba0e97cc5f82247e51251b123fe2c93aab485127962db97d1b3910b2",
+        "e2e.log": "4cc42ae58deae252d521d058ab31f8f2c14d2cecebba48afbebaf047bd8b8cff"
+      }
+    },
+    {
+      "label": "export-generalization-1",
+      "codeCommit": "15ebd5c7453009f405f4633d09029fda6fd8c3c2",
+      "run": "results/export-generalization-1/run.json",
+      "evaluation": "results/export-generalization-1/evaluation.json",
+      "architecture": "results/export-generalization-1/architecture.json",
+      "introduced": 0,
+      "rawFileSha256": {
+        "type-all.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "session.jsonl": "f1d2badb265a9ccb7881811d4a57bbafc3fc05fe58b97e65941be747257188de",
+        "agent-response.txt": "58a3646eaff475f4f897ec8b9f26d3cf129af43d96c8ed6f63638a0147fd1355",
+        "context-use.json": "16a0aa8e4fafe22e4c5c638273a2d22ae2c18317d0a3456ecf63333ce7384d9c",
+        "lint.log": "59141744d66b2c88da70c383d07a8b9c1d9986475ea561a46c8f5c50591271a0",
+        "changes.patch": "709feb48adb0611e2dd4645a5efdb5c8b78f88e47fe802ca23a4edcb0046ee41",
+        "acceptance.log": "39cbea18d695414fce40071f0c9c872b5f60806688da1ce8ff8b5a4101e3d760",
+        "session.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "diff-check.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "prompt.txt": "2b7d36ad753ade8ffc203e5e45b59e2be5979fd6ae96477c51bcda4fc66604e1",
+        "type-app.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "unit.log": "4318c55a1069d77228544997a7875078e1e061ea90b058bf697e1f390f1544b3",
+        "e2e.log": "02498debe8b44a70c816e70915ff89d9782cf301421e4ad90b848f42aa3280cc"
+      }
+    }
+  ],
+  "acceptedCodeCommit": "4fcddce48e044e5ac02f7b8d302c61053f33464c",
+  "presentationUpdatedAt": "2026-12-12T06:02:57.476543+00:00"
+}

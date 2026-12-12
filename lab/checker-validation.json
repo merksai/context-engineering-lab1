@@ -1,5 +1,5 @@
 {
-  "passed": 22,
+  "passed": 34,
   "mutations": [
     {
       "label": "core imports infrastructure",
@@ -20,6 +20,66 @@
       "label": "controller imports core service",
       "expected": "R02",
       "introduced": 1
+    },
+    {
+      "label": "R02 sequential distinct contracts, one finding per route",
+      "expectedOrchestration": 1,
+      "introduced": 1
+    },
+    {
+      "label": "R02 Promise.all composes distinct contracts",
+      "expectedOrchestration": 1,
+      "introduced": 1
+    },
+    {
+      "label": "R02 direct expression and return composition",
+      "expectedOrchestration": 1,
+      "introduced": 1
+    },
+    {
+      "label": "R02 repeated calls to the same contract are not distinct",
+      "expectedOrchestration": 0,
+      "introduced": 0
+    },
+    {
+      "label": "R02 injected aliases of one contract are not distinct",
+      "expectedOrchestration": 0,
+      "introduced": 0
+    },
+    {
+      "label": "R02 independent routes do not compose one scenario",
+      "expectedOrchestration": 0,
+      "introduced": 0
+    },
+    {
+      "label": "R02 mutually exclusive HTTP dispatch is not composition",
+      "expectedOrchestration": 0,
+      "introduced": 0
+    },
+    {
+      "label": "R02 conditional expression is excluded",
+      "expectedOrchestration": 0,
+      "introduced": 0
+    },
+    {
+      "label": "R02 short-circuit dispatch is excluded",
+      "expectedOrchestration": 0,
+      "introduced": 0
+    },
+    {
+      "label": "R02 nested callbacks are not unconditional calls",
+      "expectedOrchestration": 0,
+      "introduced": 0
+    },
+    {
+      "label": "R02 response mapping and sorting alone are not orchestration",
+      "expectedOrchestration": 0,
+      "introduced": 0
+    },
+    {
+      "label": "R02 unreachable code after return is ignored",
+      "expectedOrchestration": 0,
+      "introduced": 0
     },
     {
       "label": "adapter loses base",

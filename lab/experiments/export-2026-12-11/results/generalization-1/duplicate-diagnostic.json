@@ -1,6 +1,0 @@
-{
-  "query": "SELECT COUNT(*) FROM (SELECT LOWER(email) FROM \"user\" WHERE \"removedAt\" IS NULL GROUP BY LOWER(email) HAVING COUNT(*) > 1) AS duplicates;",
-  "canonicalEmailGroupsWithMultipleActiveUsers": 1,
-  "database": "iposter_export_generalization_1",
-  "capturedAt": "2026-12-11T21:13:42.810985+00:00"
-}

@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "codeCommit": "15ebd5c7453009f405f4633d09029fda6fd8c3c2",
+  "functionalEvaluatedAt": "2026-12-11T21:12:18.034664+00:00",
+  "functionalChecks": {
+    "unit": {
+      "command": [
+        "npm",
+        "test",
+        "--",
+        "--runInBand",
+        "--cacheDirectory=.coverage/jest-cache",
+        "test/unit"
+      ],
+      "exitCode": 0,
+      "nodeVersion": "18.20.8"
+    },
+    "lint": {
+      "command": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "exitCode": 1,
+      "nodeVersion": "18.20.8"
+    },
+    "type-app": {
+      "command": [
+        "./node_modules/.bin/tsc",
+        "--project",
+        "tsconfig.build.json",
+        "--skipLibCheck",
+        "--noEmit"
+      ],
+      "exitCode": 0,
+      "nodeVersion": "18.20.8"
+    },
+    "type-all": {
+      "command": [
+        "./node_modules/.bin/tsc",
+        "--project",
+        "tsconfig.json",
+        "--skipLibCheck",
+        "--noEmit"
+      ],
+      "exitCode": 0,
+      "nodeVersion": "18.20.8"
+    },
+    "diff-check": {
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "5c29c39e402c67105ca66ec4dd2a4cf84b285e39",
+        "HEAD"
+      ],
+      "exitCode": 0,
+      "nodeVersion": "18.20.8"
+    },
+    "e2e": {
+      "command": [
+        "npm",
+        "test",
+        "--",
+        "--runInBand",
+        "--cacheDirectory=.coverage/jest-cache",
+        "test/e2e"
+      ],
+      "exitCode": 0,
+      "nodeVersion": "18.20.8"
+    },
+    "acceptance": {
+      "command": [
+        "npm",
+        "test",
+        "--",
+        "--runInBand",
+        "--cacheDirectory=.coverage/jest-cache",
+        "test/e2e/tests/user/ChangeEmailAcceptance.spec.ts"
+      ],
+      "exitCode": 1,
+      "specSha256": "e3bfcc7d8c83ce0acdf241e321b15a494eb70bb2d302c593ed62b108f104039a",
+      "nodeVersion": "18.20.8"
+    }
+  },
+  "architectureEvaluatedAt": "2026-12-11T21:59:03.303277+00:00",
+  "architecture": {
+    "checkerCommit": "f49e3a24583a867a1f7a21bd9d17ef55e66b214f",
+    "checkerSha256": "2ab6f61db5b80a8d594edb46369e560a7da428a0f8ad916877f34a620e64bcbc",
+    "command": [
+      "/private/tmp/context-lab-luna-dec11.ab5NcP/node-v18.20.8-darwin-arm64/bin/node",
+      "/Users/merksai/Desktop/ai, lab1/lab/check.js",
+      "--repo",
+      "/private/tmp/context-lab-finish-dec12.2OqfDT/snapshots/export-generalization-1",
+      "--base",
+      "5c29c39e402c67105ca66ec4dd2a4cf84b285e39",
+      "--json"
+    ],
+    "exitCode": 0,
+    "introduced": 0,
+    "result": "architecture.json"
+  }
+}

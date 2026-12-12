@@ -2,20 +2,23 @@
   "upstream": "https://github.com/pvarentsov/typescript-clean-architecture",
   "baseCommit": "5c29c39e402c67105ca66ec4dd2a4cf84b285e39",
   "agent": "Codex CLI",
-  "agentVersion": "0.164.0-alpha.11.1",
-  "model": "gpt-6.1-sol",
-  "reasoningEffort": "ultra",
+  "agentVersion": "0.171.0-alpha.13.2",
+  "model": "gpt-5.6-luna",
+  "reasoningEffort": "low",
   "webSearch": "disabled",
   "shellNetworkAccess": false,
   "freshSessionPerRun": true,
-  "baselineRuns": 3,
+  "baselineRuns": 2,
   "configuredRuns": 1,
   "generalizationRuns": 1,
-  "prompt": "lab/prompts/restore-post.txt",
+  "prompt": "lab/prompts/export-account.txt",
   "checks": [
-    "npm test -- --runInBand test/unit",
+    "npm test -- --runInBand --cacheDirectory=.coverage/jest-cache test/unit",
     "npm run lint",
-    "./node_modules/.bin/tsc --project tsconfig.build.json --skipLibCheck"
+    "./node_modules/.bin/tsc --project tsconfig.build.json --skipLibCheck --noEmit",
+    "./node_modules/.bin/tsc --project tsconfig.json --skipLibCheck --noEmit",
+    "npm test -- --runInBand --cacheDirectory=.coverage/jest-cache test/e2e",
+    "node lab/check.js --repo . --base 5c29c39e402c67105ca66ec4dd2a4cf84b285e39 --json"
   ],
   "nodeVersion": "18.20.8",
   "npmVersion": "10.8.2",
@@ -45,5 +48,7 @@
       "node": "25.3.0",
       "npm": "11.7.0"
     }
-  }
+  },
+  "generalizationPrompt": "lab/prompts/change-email.txt",
+  "checkerCommit": "f49e3a24583a867a1f7a21bd9d17ef55e66b214f"
 }
